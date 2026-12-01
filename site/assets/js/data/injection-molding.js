@@ -45,8 +45,8 @@ export const operations = {
     noSpindle: true,
     fresh: true,
     focus: 'Fixed_Mold',
-    view: [0.25, 0.45, 1],
-    dist: 1.6,
+    view: [0.05, 0.55, 1],
+    dist: 1.1,
     program: [
       { t: 0, code: '1. MOLD CLOSE', note: 'cetakan menutup' },
       { t: 1.0, code: '2. CLAMP', note: 'gaya jepit dibangun' },
@@ -84,8 +84,8 @@ export const sequence = {
   spindleFirst: false,
   start: 'Persiapan: pelet kering diisi ke hopper, barrel dipanaskan, parameter proses diatur.',
   focus: 'Fixed_Mold',
-  view: [0.25, 0.45, 1],
-  dist: 1.6,
+  view: [0.05, 0.55, 1],
+  dist: 1.1,
   ops: [{ op: 'Injection_Cycle', prefix: '' }],
   end: 'Satu siklus selesai (±9 detik). Pada produksi, siklus ini berulang otomatis ribuan kali.',
 };

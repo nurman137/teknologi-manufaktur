@@ -15,7 +15,8 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 | Mesin Drill duduk | ✅ Prototipe |
 | Mesin Gerinda datar & duduk | ✅ Prototipe |
 | CNC Milling & CNC Turning (dengan panel program G-code) | ✅ Prototipe |
-| 3D Printing, Laser Cutting, Injection Molding, Wire Cut, EDM | Direncanakan |
+| 3D Printing (FDM), Laser Cutting, Injection Molding | ✅ Prototipe |
+| Wire Cut, EDM | Direncanakan |
 
 ## Struktur folder
 
@@ -29,6 +30,7 @@ site/                     <- folder yang diunggah ke hosting
   mesin-drill.html        halaman mesin drill duduk
   mesin-gerinda.html      halaman mesin gerinda (pilihan datar / duduk)
   mesin-cnc.html          halaman mesin CNC (pilihan milling / turning)
+  printer-3d.html, laser-cutting.html, injection-molding.html
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
@@ -48,6 +50,7 @@ blender/
   mesin_drill.py          skrip mesin drill duduk
   gerinda_datar.py, gerinda_duduk.py   skrip mesin gerinda
   cnc_milling.py, cnc_turning.py       skrip mesin CNC
+  printer_3d.py, laser_cutting.py, injection_molding.py
   common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
   *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
@@ -74,6 +77,10 @@ sama dengan nama objek di Blender.
    - Gerinda duduk: `Spindle_Rotation`, `Tool_Sharpening`
    - CNC milling: `Spindle_Rotation`, `Door`, `Tool_Change`, `Slot_Program`
    - CNC turning: `Spindle_Rotation`, `Door`, `Chuck_Clamp`, `Turret_Index`, `Turning_Program`
+
+   - 3D printer: `Homing`, `Printing`
+   - Laser cutting: `Load_Sheet`, `Cutting`, `Part_Removal`
+   - Injection molding: `Injection_Cycle`, `Safety_Gate`
 
    Untuk animasi program CNC, isi `program` di file data berupa daftar baris G-code
    beserta waktu mulainya (detik). Baris yang sedang dijalankan disorot di panel program.

@@ -22,7 +22,7 @@ from common import Animator, Mats, Part, export, glass, material, parent, reset_
 reset_scene(frame_end=240)
 m = Mats(paint="#E9ECEF", paint_dark="#2E3A46")
 LASER = material("Sinar_Laser", "#FF2D55", 0.0, 0.2)
-SAFETY = glass("Kaca_Pengaman_Laser", "#3FA34D", 0.3)
+SAFETY = glass("Kaca_Pengaman_Laser", "#5DBB6A", 0.2)
 SCREEN = material("Layar", "#1D3B5C", 0.2, 0.2)
 ACCENT = material("Aksen", "#1F6FEB", 0.1, 0.4)
 GAS_O2 = material("Tabung_O2", "#2E7D4F", 0.2, 0.4)
@@ -122,7 +122,6 @@ p = Part("Enclosure", m)
 p.box(-0.86, 0.86, 0.60, 0.62, 0.0, 1.30, m.PAINT)
 for x0, x1 in ((-0.86, -0.84), (0.84, 0.86)):
     p.box(x0, x1, -0.62, 0.62, 0.86, 1.30, SAFETY)
-p.box(-0.86, 0.86, -0.62, 0.62, 1.28, 1.30, SAFETY)                       # atap
 p.box(-0.86, 0.86, -0.62, -0.60, 1.18, 1.30, m.PAINT)
 p.box(-0.86, 0.86, -0.62, -0.60, 1.22, 1.25, ACCENT)
 p.build()
@@ -159,15 +158,15 @@ p.cyl((-0.69, 0.62, 0.40), (-0.69, 0.95, 0.40), 0.08, m.STEEL, seg=32)
 p.build()
 
 p = Part("Control_Panel", m)
-p.box(0.55, 0.85, -0.80, -0.72, 0.95, 1.40, m.PAINT_DARK)
-p.box(0.58, 0.82, -0.802, -0.80, 1.15, 1.37, SCREEN)
-p.cyl((0.62, -0.80, 1.02), (0.62, -0.815, 1.02), 0.018, material("Hijau", "#2E9E4F", 0, 0.4), seg=24)
-p.box(0.70, 0.71, -0.80, -0.72, 0.0, 0.95, m.STEEL)
+p.box(-1.20, -0.90, -0.80, -0.72, 0.95, 1.40, m.PAINT_DARK)               # di sisi kiri depan
+p.box(-1.17, -0.93, -0.802, -0.80, 1.15, 1.37, SCREEN)
+p.cyl((-1.13, -0.80, 1.02), (-1.13, -0.815, 1.02), 0.018, material("Hijau", "#2E9E4F", 0, 0.4), seg=24)
+p.box(-1.055, -1.045, -0.80, -0.72, 0.0, 0.95, m.STEEL)
 p.build()
 
 p = Part("Emergency_Stop", m)
-p.estop((0.78, -0.80, 1.04), (0, -1, 0))
-p.build(origin=(0.78, -0.80, 1.04))
+p.estop((-0.97, -0.80, 1.04), (0, -1, 0))
+p.build(origin=(-0.97, -0.80, 1.04))
 
 # ---------------------------------------------------------------------------
 # Animasi
