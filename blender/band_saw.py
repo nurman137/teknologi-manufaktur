@@ -296,8 +296,10 @@ an.offset(teeth, "location", 0, [(0, 0.0), (3, TOOTH)])
 an.push("Spindle_Rotation_Teeth", [teeth])
 
 # 2) Stock setup: benda kerja maju ke stock stop, lalu ragum menjepit
-an.offset(wp, "location", 1, [(0, STOCK_BACK), (12, STOCK_BACK), (48, 0.0)])
-an.offset(jaw, "location", 0, [(0, JAW_OPEN), (56, JAW_OPEN), (92, 0.0)])
+# Frame 0 = posisi diam (exporter glTF memakai frame 0 sebagai rest pose),
+# frame 1 langsung melompat ke posisi awal (bahan mundur, ragum terbuka).
+an.offset(wp, "location", 1, [(0, 0.0), (1, STOCK_BACK), (12, STOCK_BACK), (48, 0.0)])
+an.offset(jaw, "location", 0, [(0, 0.0), (1, JAW_OPEN), (56, JAW_OPEN), (92, 0.0)])
 an.offset(vise_hw, "rotation_euler", 0, [(0, 0.0), (56, 0.0), (92, 3 * TAU)])
 an.push("Stock_Setup", [wp, jaw, vise_hw])
 

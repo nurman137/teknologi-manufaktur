@@ -10,7 +10,7 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 |---|---|
 | Mesin Bubut (engine lathe) | ✅ Prototipe |
 | Mesin Frais vertikal & horizontal | ✅ Prototipe |
-| Mesin Gergaji (band saw) | Direncanakan |
+| Mesin Gergaji (horizontal band saw) | ✅ Prototipe |
 
 ## Struktur folder
 
@@ -19,12 +19,14 @@ site/                     <- folder yang diunggah ke hosting
   index.html              beranda
   mesin-bubut.html        halaman mesin bubut
   mesin-frais.html        halaman mesin frais (pilihan vertikal / horizontal)
+  mesin-gergaji.html      halaman mesin gergaji pita (band saw)
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
     js/page-mesin.js      UI halaman: panel komponen, animasi, kuis, kalkulator
     js/data/mesin-bubut.js   SEMUA TEKS materi mesin bubut (mudah diedit)
     js/data/mesin-frais.js   SEMUA TEKS materi mesin frais (kedua tipe)
+    js/data/band-saw.js      SEMUA TEKS materi mesin gergaji pita
     models/*.glb          model 3D hasil ekspor Blender
     img/                  gambar thumbnail
   vendor/three/           pustaka Three.js r170 (disertakan, tidak perlu internet/CDN)
@@ -32,6 +34,7 @@ blender/
   mesin_bubut.py          skrip pembuat model mesin bubut + animasi
   frais_vertikal.py       skrip mesin frais vertikal
   frais_horizontal.py     skrip mesin frais horizontal
+  band_saw.py             skrip mesin gergaji pita
   common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
   *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
@@ -39,7 +42,7 @@ blender/
 ## Mengedit materi
 
 Semua teks (nama dan fungsi komponen, keterangan animasi, soal kuis, tabel cutting
-speed) ada di `site/assets/js/data/mesin-bubut.js`. Kunci pada `components` harus
+speed) ada di `site/assets/js/data/` (satu file per mesin). Kunci pada `components` harus
 sama dengan nama objek di Blender.
 
 ## Mengedit model 3D
@@ -51,6 +54,11 @@ sama dengan nama objek di Blender.
    - Mesin bubut: `Spindle_Rotation`, `Facing`, `Turning`, `Tailstock_Quill`
    - Frais vertikal: `Spindle_Rotation`, `Axis_XYZ`, `Quill_Feed`, `Slot_Milling`
    - Frais horizontal: `Spindle_Rotation`, `Axis_XYZ`, `Slab_Milling`
+   - Band saw: `Spindle_Rotation` + `Spindle_Rotation_Teeth` (roda & gigi pita), `Stock_Setup`, `Cutting`
+
+   Semua klip yang namanya diawali `Spindle_Rotation` diputar bersama sebagai gerak
+   utama mesin (spindle / pita). Frame 0 setiap klip harus sama dengan posisi diam
+   model, karena exporter glTF memakai frame 0 sebagai posisi awal.
 4. Ekspor: *File → Export → glTF 2.0*, format **GLB**, centang *Animation*, mode
    *NLA Tracks*. Simpan dengan nama yang sama di `site/assets/models/`.
 
@@ -66,6 +74,10 @@ blender -b -P blender/frais_vertikal.py
 
 ```bash
 blender -b -P blender/frais_horizontal.py
+```
+
+```bash
+blender -b -P blender/band_saw.py
 ```
 
 ## Menjalankan di komputer sendiri

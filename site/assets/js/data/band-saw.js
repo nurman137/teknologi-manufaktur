@@ -161,8 +161,8 @@ export const operations = {
   Cutting: {
     label: 'Cutting',
     focus: 'Vise',
-    view: [1, 0.6, 0.5],
-    dist: 0.75,
+    view: [-0.55, 0.55, 1],
+    dist: 0.6,
     steps: [
       { t: 0, text: 'Pita gergaji berjalan. Saw frame berada di atas benda kerja.' },
       { t: 0.5, text: 'Saw frame turun perlahan. Kecepatan turun (down feed) diatur oleh feed valve pada silinder hidrolik. Gigi pita menyayat dan membentuk alur potong (kerf).' },
