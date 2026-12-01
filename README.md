@@ -16,7 +16,7 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 | Mesin Gerinda datar & duduk | ✅ Prototipe |
 | CNC Milling & CNC Turning (dengan panel program G-code) | ✅ Prototipe |
 | 3D Printing (FDM), Laser Cutting, Injection Molding | ✅ Prototipe |
-| Wire Cut, EDM | Direncanakan |
+| Wire Cut & EDM Sinker | ✅ Prototipe |
 
 ## Struktur folder
 
@@ -31,6 +31,7 @@ site/                     <- folder yang diunggah ke hosting
   mesin-gerinda.html      halaman mesin gerinda (pilihan datar / duduk)
   mesin-cnc.html          halaman mesin CNC (pilihan milling / turning)
   printer-3d.html, laser-cutting.html, injection-molding.html
+  mesin-edm.html          halaman wire cut & EDM sinker
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
@@ -51,6 +52,7 @@ blender/
   gerinda_datar.py, gerinda_duduk.py   skrip mesin gerinda
   cnc_milling.py, cnc_turning.py       skrip mesin CNC
   printer_3d.py, laser_cutting.py, injection_molding.py
+  wire_cut.py, edm_sinker.py
   common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
   *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
@@ -81,6 +83,8 @@ sama dengan nama objek di Blender.
    - 3D printer: `Homing`, `Printing`
    - Laser cutting: `Load_Sheet`, `Cutting`, `Part_Removal`
    - Injection molding: `Injection_Cycle`, `Safety_Gate`
+   - Wire cut: `Spindle_Rotation` + `Spindle_Rotation_Wire`, `Tank_Fill`, `Wire_Cutting`
+   - EDM sinker: `Tank_Fill`, `EDM_Sinking`
 
    Untuk animasi program CNC, isi `program` di file data berupa daftar baris G-code
    beserta waktu mulainya (detik). Baris yang sedang dijalankan disorot di panel program.
