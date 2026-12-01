@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesin CNC · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, sistem koordinat, program G-code, dan K3 mesin CNC milling dan CNC turning dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Mesin Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Mesin Bubut</a>
+        <a href="mesin-frais.html">Mesin Frais</a>
+        <a href="mesin-drill.html">Mesin Drill</a>
+        <a href="mesin-gerinda.html">Mesin Gerinda</a>
+        <a href="mesin-cnc.html" aria-current="page">Mesin CNC</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 5–6 &amp; 10–11 · Pemesinan CNC</p>
+      <h1>Mesin CNC <span class="en">Computer Numerical Control</span></h1>
+      <p class="lead">Pada mesin CNC, gerakan sumbu, putaran spindle, penggantian alat, dan coolant dikendalikan oleh <strong>program</strong> berisi kode G dan M. Pilih tipe mesin, lalu tekan <strong>Jalankan Program</strong> untuk melihat setiap baris program dieksekusi.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin CNC">
+      <div class="variant-switch" id="variant-switch" role="tablist" aria-label="Tipe mesin CNC"></div>
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <ol class="gcode" id="gcode" hidden aria-label="Program G-code"></ol>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== KONSEP ===================== -->
+    <section class="wrap content" id="konsep">
+      <h2>CNC vs Konvensional</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th scope="col">Aspek</th><th scope="col">Mesin Konvensional</th><th scope="col">Mesin CNC</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Penggerak sumbu</th><td>Handwheel / engkol oleh operator</td><td>Servo motor + ballscrew, dikendalikan program</td></tr>
+            <tr><th scope="row">Ketelitian</th><td>Bergantung keterampilan operator</td><td>Konsisten, umumnya ±0,005–0,01 mm</td></tr>
+            <tr><th scope="row">Bentuk</th><td>Sederhana (lurus, tirus, alur)</td><td>Kompleks (kontur, radius, 3D)</td></tr>
+            <tr><th scope="row">Produksi</th><td>Satuan, waktu setup singkat</td><td>Berulang dan massal, hasil seragam</td></tr>
+            <tr><th scope="row">Peran operator</th><td>Mengendalikan setiap gerakan</td><td>Membuat/memeriksa program, setup, dan mengawasi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap content two-col" id="koordinat">
+      <div>
+        <h2>Sistem Koordinat CNC Milling</h2>
+        <dl class="defs">
+          <dt>Sumbu X, Y, Z</dt><dd>Mengikuti aturan tangan kanan. Z sejajar sumbu spindle. <strong>Z positif menjauhi benda kerja</strong>.</dd>
+          <dt>Machine zero</dt><dd>Titik referensi mesin, dicapai saat homing (reference return).</dd>
+          <dt>Work zero (G54–G59)</dt><dd>Titik nol benda kerja yang ditentukan operator (mis. tengah atau sudut permukaan atas), lalu disimpan di work offset.</dd>
+          <dt>Tool length offset (G43 H__)</dt><dd>Panjang setiap alat diukur dan disimpan agar posisi ujungnya tepat.</dd>
+          <dt>Cutter compensation (G41/G42)</dt><dd>Kompensasi radius alat agar kontur sesuai gambar.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Sistem Koordinat CNC Turning</h2>
+        <dl class="defs">
+          <dt>Sumbu Z</dt><dd>Sejajar sumbu spindle. Z negatif menuju chuck.</dd>
+          <dt>Sumbu X</dt><dd>Tegak lurus sumbu spindle. Nilai X ditulis sebagai <strong>diameter</strong>, dan X positif menjauhi sumbu.</dd>
+          <dt>Work zero</dt><dd>Umumnya di muka ujung benda kerja pada sumbu spindle (X0 Z0).</dd>
+          <dt>Tool offset (T0101)</dt><dd>Nomor pahat dan nomor offset geometri/keausan.</dd>
+          <dt>Siklus (canned cycle)</dt><dd>G71 (roughing memanjang), G70 (finishing), G76 (ulir) meringkas banyak gerakan menjadi beberapa baris.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== KODE ===================== -->
+    <section class="wrap content" id="kode">
+      <h2>Kode Program yang Sering Dipakai</h2>
+      <div class="cards two">
+        <article class="card">
+          <h3>Kode G (gerakan &amp; mode)</h3>
+          <dl class="glossary">
+            <dt>G00</dt><dd>Gerak cepat (rapid), tidak memotong</dd>
+            <dt>G01</dt><dd>Gerak lurus dengan feed (memotong)</dd>
+            <dt>G02 / G03</dt><dd>Gerak melingkar searah / berlawanan jarum jam</dd>
+            <dt>G17</dt><dd>Bidang kerja XY (milling)</dd>
+            <dt>G20 / G21</dt><dd>Satuan inci / mm</dd>
+            <dt>G28</dt><dd>Kembali ke titik referensi</dd>
+            <dt>G40 / G41 / G42</dt><dd>Kompensasi radius off / kiri / kanan</dd>
+            <dt>G43</dt><dd>Kompensasi panjang alat (milling)</dd>
+            <dt>G54</dt><dd>Titik nol benda kerja</dd>
+            <dt>G90 / G91</dt><dd>Absolut / inkremental</dd>
+            <dt>G96 / G97</dt><dd>Vc konstan / rpm tetap (turning)</dd>
+            <dt>G98 / G99</dt><dd>Feed per menit / per putaran (turning)</dd>
+          </dl>
+        </article>
+        <article class="card">
+          <h3>Kode M &amp; alamat lain</h3>
+          <dl class="glossary">
+            <dt>M03 / M04</dt><dd>Spindle searah / berlawanan jarum jam</dd>
+            <dt>M05</dt><dd>Spindle berhenti</dd>
+            <dt>M06</dt><dd>Ganti alat (milling)</dd>
+            <dt>M08 / M09</dt><dd>Coolant ON / OFF</dd>
+            <dt>M30</dt><dd>Akhir program, kembali ke awal</dd>
+            <dt>N</dt><dd>Nomor blok (baris)</dd>
+            <dt>S</dt><dd>Putaran spindle (rpm) atau Vc (dengan G96)</dd>
+            <dt>F</dt><dd>Feed (mm/min atau mm/putaran)</dd>
+            <dt>T</dt><dd>Nomor alat potong</dd>
+            <dt>X Y Z</dt><dd>Koordinat tujuan</dd>
+            <dt>H / D</dt><dd>Nomor offset panjang / radius alat</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai <strong>safety glasses</strong>, <strong>safety shoes</strong>, dan wearpack.</li>
+            <li>Memeriksa program dengan simulasi grafis sebelum dijalankan.</li>
+            <li>Menjalankan program baru dengan <strong>single block</strong>, feed override rendah, dan tangan dekat Feed Hold/E-stop.</li>
+            <li>Memastikan benda kerja dan alat terjepit kuat serta offset sudah benar.</li>
+            <li>Menutup pintu selama mesin bekerja.</li>
+            <li>Menunggu spindle berhenti sebelum membuka pintu.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Mengakali (bypass) door interlock.</li>
+            <li>Memasukkan tangan ke area kerja saat program berjalan.</li>
+            <li>Mengubah program atau offset tanpa memahami akibatnya.</li>
+            <li>Meninggalkan mesin saat program pertama kali dijalankan.</li>
+            <li>Membersihkan geram dengan tangan atau udara bertekanan ke arah orang lain.</li>
+            <li>Menekan pedal chuck saat spindle berputar (turning).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Operasi Mesin CNC</h2>
+      <ol class="steps">
+        <li><strong>Menyalakan mesin.</strong> Main switch, kontrol ON, lepas E-stop, lalu homing (reference return) semua sumbu.</li>
+        <li><strong>Membuat atau memasukkan program.</strong> Ketik di panel (EDIT) atau transfer dari CAM/USB, lalu periksa sintaks.</li>
+        <li><strong>Memasang alat potong</strong> di tool holder/magazin (milling) atau turret (turning).</li>
+        <li><strong>Mengukur tool offset.</strong> Ukur panjang/posisi tiap alat dan isi tabel offset.</li>
+        <li><strong>Memasang benda kerja</strong> di ragum atau chuck.</li>
+        <li><strong>Menentukan work offset.</strong> Sentuh benda kerja (edge finder atau touch off), lalu simpan ke G54.</li>
+        <li><strong>Memeriksa program.</strong> Simulasi grafis, dry run tanpa benda kerja, atau single block dengan feed rendah.</li>
+        <li><strong>Menjalankan program</strong> (AUTO + Cycle Start) sambil mengawasi.</li>
+        <li><strong>Mengukur hasil.</strong> Koreksi wear offset bila ukuran meleset.</li>
+        <li><strong>Mematikan mesin.</strong> Bersihkan geram, pindahkan sumbu ke posisi aman, lalu matikan mesin.</li>
+      </ol>
+      <p class="muted small">Praktikum pada RPS memakai CNC Milling Mazak serta CNC Turning Mazak dan GDE Weiler. Kode dasar G/M di atas berlaku umum (format ISO/Fanuc), tetapi tampilan panel dan sebagian kode dapat berbeda. Selalu ikuti manual mesin dan jobsheet.</p>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas (untuk tipe mesin yang sedang dipilih).</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>ATC</dt><dd>Automatic Tool Changer, pengganti alat otomatis.</dd>
+        <dt>Ballscrew</dt><dd>Ulir bola presisi penggerak sumbu.</dd>
+        <dt>CAD/CAM</dt><dd>Perangkat lunak untuk menggambar dan membuat program CNC.</dd>
+        <dt>Crash</dt><dd>Tabrakan alat atau spindle dengan benda kerja atau mesin.</dd>
+        <dt>Dry run</dt><dd>Menjalankan program tanpa memotong untuk memeriksa gerakan.</dd>
+        <dt>Homing</dt><dd>Mengembalikan sumbu ke titik referensi mesin.</dd>
+        <dt>MDI</dt><dd>Manual Data Input, mengetik perintah langsung.</dd>
+        <dt>MPG</dt><dd>Manual Pulse Generator, handwheel elektronik.</dd>
+        <dt>Override</dt><dd>Pengatur persentase feed atau spindle saat program berjalan.</dd>
+        <dt>Single block</dt><dd>Program dijalankan satu baris setiap kali Cycle Start ditekan.</dd>
+        <dt>Work offset</dt><dd>Jarak titik nol benda kerja dari titik nol mesin.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Proporsinya mendekati mesin asli, tetapi bukan replika mesin merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/mesin-cnc.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>
