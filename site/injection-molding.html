@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Injection Molding · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, siklus kerja, cacat produk, gaya jepit, dan K3 mesin injection molding dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Bubut</a>
+        <a href="mesin-frais.html">Frais</a>
+        <a href="mesin-drill.html">Drill</a>
+        <a href="mesin-gerinda.html">Gerinda</a>
+        <a href="mesin-cnc.html">CNC</a>
+        <a href="printer-3d.html">3D Print</a>
+        <a href="laser-cutting.html">Laser</a>
+        <a href="injection-molding.html" aria-current="page">Injeksi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 13 · Pembentukan Plastik</p>
+      <h1>Injection Molding <span class="en">Plastic Injection Molding Machine</span></h1>
+      <p class="lead">Injection molding membuat produk plastik dengan <strong>menyuntikkan plastik leleh ke dalam cetakan</strong> bertekanan tinggi, lalu didinginkan dan dikeluarkan. Satu siklus hanya berlangsung beberapa detik, sehingga proses ini dipakai untuk produksi massal komponen plastik.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin injection molding">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <ol class="gcode" id="gcode" hidden aria-label="Program"></ol>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Kerja</h2>
+      <div class="cards three">
+        <article class="card"><h3>Plastisasi</h3><p>Pelet plastik dilelehkan oleh panas heater band dan gesekan putaran screw, lalu dikumpulkan di depan screw.</p></article>
+        <article class="card"><h3>Injeksi &amp; Holding</h3><p>Screw mendorong lelehan ke rongga cetakan dengan tekanan tinggi (ratusan hingga lebih dari 1.000 bar), lalu tekanan ditahan untuk mengkompensasi susut.</p></article>
+        <article class="card"><h3>Pendinginan &amp; Ejeksi</h3><p>Plastik membeku di dalam cetakan yang didinginkan air, kemudian cetakan membuka dan produk didorong keluar.</p></article>
+      </div>
+
+      <div class="calc" id="kalkulator">
+        <h3>Kalkulator Gaya Jepit (Clamping Force)</h3>
+        <div class="calc-grid">
+          <label><span>Luas proyeksi produk + runner (cm²)</span><input type="number" id="cf-a" value="100" min="1" step="1" inputmode="decimal"></label>
+          <label><span>Jumlah cavity</span><input type="number" id="cf-n" value="1" min="1" step="1" inputmode="numeric"></label>
+          <label><span>Tekanan rongga (bar)</span><input type="number" id="cf-p" value="400" min="50" step="10" inputmode="decimal"></label>
+          <label><span>Faktor keamanan</span><input type="number" id="cf-sf" value="1.2" min="1" step="0.1" inputmode="decimal"></label>
+        </div>
+        <div class="calc-out" id="cf-out"></div>
+        <p class="muted small">F = A × n × p × faktor keamanan. 1 bar × 1 cm² = 10 N. Tekanan rongga acuan: ±250–400 bar untuk PE/PP, 400–600 bar untuk ABS/PC, lebih tinggi untuk dinding tipis. Pilih mesin dengan kapasitas gaya jepit di atas hasil hitungan.</p>
+      </div>
+    </section>
+
+    <section class="wrap content two-col" id="cacat">
+      <div>
+        <h2>Cacat Produk &amp; Penyebab</h2>
+        <dl class="defs">
+          <dt>Short shot</dt><dd>Produk tidak penuh, akibat shot kurang, tekanan/kecepatan injeksi rendah, atau suhu terlalu rendah.</dd>
+          <dt>Flash</dt><dd>Sirip lebihan di parting line, akibat gaya jepit kurang, tekanan terlalu tinggi, atau cetakan aus.</dd>
+          <dt>Sink mark</dt><dd>Cekungan di permukaan bagian tebal, akibat holding pressure/waktu kurang.</dd>
+          <dt>Warpage</dt><dd>Produk melengkung karena pendinginan tidak merata.</dd>
+          <dt>Weld line</dt><dd>Garis pertemuan dua aliran lelehan.</dd>
+          <dt>Burn mark</dt><dd>Bekas gosong akibat udara terjebak atau suhu berlebih.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Bahan Plastik Umum</h2>
+        <dl class="defs">
+          <dt>PP (polypropylene)</dt><dd>Wadah, tutup botol, komponen otomotif.</dd>
+          <dt>PE (polyethylene)</dt><dd>Wadah lentur dan tutup.</dd>
+          <dt>ABS</dt><dd>Casing elektronik dan mainan. Kuat dan mudah dicat.</dd>
+          <dt>PS</dt><dd>Alat makan sekali pakai, mudah dicetak tetapi getas.</dd>
+          <dt>PC (polycarbonate)</dt><dd>Transparan dan sangat kuat, harus dikeringkan.</dd>
+          <dt>PA (nylon)</dt><dd>Roda gigi dan bushing, tahan aus, harus dikeringkan.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai sarung tangan tahan panas dan pelindung wajah saat purging atau membersihkan nozzle.</li>
+            <li>Memastikan pintu pengaman dan interlock (listrik, hidrolik, mekanis) berfungsi.</li>
+            <li>Menggunakan mode manual dan mengunci mesin (lock-out) saat memasang atau membersihkan cetakan.</li>
+            <li>Memeriksa selang hidrolik dari kebocoran.</li>
+            <li>Mengeringkan bahan higroskopis sebelum diproses.</li>
+            <li>Menjaga lantai bebas dari pelet dan oli agar tidak licin.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Memasukkan tangan atau badan ke area cetakan dalam mode otomatis.</li>
+            <li>Mengakali interlock pintu pengaman.</li>
+            <li>Berdiri di depan nozzle saat purging (lelehan dapat menyembur).</li>
+            <li>Menyentuh barrel, nozzle, atau cetakan panas tanpa pelindung.</li>
+            <li>Melebihi suhu proses bahan (mis. PVC terurai menghasilkan gas berbahaya).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum</h2>
+      <ol class="steps">
+        <li><strong>Persiapan bahan:</strong> keringkan pelet bila perlu, lalu isi hopper.</li>
+        <li><strong>Pasang cetakan</strong> dengan crane, kunci dengan clamp, lalu sambungkan saluran air pendingin.</li>
+        <li><strong>Panaskan barrel</strong> ke suhu proses dan tunggu stabil.</li>
+        <li><strong>Purging:</strong> buang lelehan awal untuk membersihkan barrel.</li>
+        <li><strong>Atur parameter:</strong> shot size, kecepatan/tekanan injeksi, holding, pendinginan, serta langkah buka dan ejeksi.</li>
+        <li><strong>Shot percobaan</strong> dalam mode manual atau semi-otomatis. Periksa short shot dan flash.</li>
+        <li><strong>Optimasi</strong> parameter sampai produk sesuai standar.</li>
+        <li><strong>Produksi otomatis</strong> sambil memeriksa kualitas secara berkala.</li>
+        <li><strong>Selesai:</strong> purging bahan, matikan pemanas, dan rawat cetakan (anti karat).</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Cavity</dt><dd>Rongga cetakan yang membentuk sisi luar produk.</dd>
+        <dt>Core</dt><dd>Bagian cetakan yang membentuk sisi dalam produk.</dd>
+        <dt>Clamping force</dt><dd>Gaya yang menahan cetakan tetap tertutup saat injeksi.</dd>
+        <dt>Cycle time</dt><dd>Waktu satu siklus dari tutup cetakan sampai ejeksi.</dd>
+        <dt>Gate</dt><dd>Lubang masuk lelehan ke rongga produk.</dd>
+        <dt>Parting line</dt><dd>Garis pertemuan dua belahan cetakan.</dd>
+        <dt>Purging</dt><dd>Membuang lelehan dari barrel untuk membersihkan.</dd>
+        <dt>Runner</dt><dd>Saluran lelehan dari sprue menuju gate.</dd>
+        <dt>Shot size</dt><dd>Volume lelehan untuk satu kali injeksi.</dd>
+        <dt>Sprue</dt><dd>Saluran utama dari nozzle ke runner.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Model ini bukan replika produk merek tertentu. Barrel dan cetakan sisi tetap dibuat transparan agar proses di dalamnya terlihat.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/injection-molding.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    const $ = (s) => document.querySelector(s);
+    function compute() {
+      const A = +$('#cf-a').value, n = +$('#cf-n').value, p = +$('#cf-p').value, sf = +$('#cf-sf').value;
+      if (!(A > 0 && n > 0 && p > 0 && sf > 0)) { $('#cf-out').innerHTML = '<p class="muted">Isi semua nilai.</p>'; return; }
+      const kN = A * n * p * sf / 100;
+      $('#cf-out').innerHTML = `
+        <div class="result"><span>Gaya jepit minimum</span><strong>${Math.round(kN).toLocaleString('id-ID')} kN</strong><small>F = ${A} × ${n} × ${p} × ${sf} / 100</small></div>
+        <div class="result"><span>Setara</span><strong>${(kN / 9.81).toFixed(0)} ton</strong><small>1 ton-gaya ≈ 9,81 kN</small></div>`;
+    }
+    ['#cf-a', '#cf-n', '#cf-p', '#cf-sf'].forEach((id) => $(id).addEventListener('input', compute));
+    compute();
+
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>

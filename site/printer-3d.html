@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Printing · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, alur kerja, G-code, filamen, dan K3 3D printer FDM dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Bubut</a>
+        <a href="mesin-frais.html">Frais</a>
+        <a href="mesin-drill.html">Drill</a>
+        <a href="mesin-gerinda.html">Gerinda</a>
+        <a href="mesin-cnc.html">CNC</a>
+        <a href="printer-3d.html" aria-current="page">3D Print</a>
+        <a href="laser-cutting.html">Laser</a>
+        <a href="injection-molding.html">Injeksi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 7 &amp; 9 · Additive Manufacturing</p>
+      <h1>3D Printing <span class="en">Fused Deposition Modeling (FDM)</span></h1>
+      <p class="lead">3D printing membuat benda dengan <strong>menambahkan bahan lapis demi lapis</strong> (additive manufacturing), kebalikan dari pemesinan yang membuang bahan. Pada printer FDM, filamen plastik dilelehkan di nozzle lalu diletakkan mengikuti jalur yang dibuat slicer.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D printer FDM">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <ol class="gcode" id="gcode" hidden aria-label="Program"></ol>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="wrap content" id="prinsip">
+      <h2>Alur Kerja 3D Printing</h2>
+      <div class="cards">
+        <article class="card"><h3>1. Desain CAD</h3><p>Benda dimodelkan di perangkat lunak CAD (mis. Fusion 360, SolidWorks, Tinkercad), lalu diekspor ke format STL atau 3MF.</p></article>
+        <article class="card"><h3>2. Slicing</h3><p>Slicer (mis. Cura, PrusaSlicer) memotong model menjadi lapisan dan membuat G-code. Parameter yang diatur antara lain tinggi lapisan, jumlah dinding, infill, support, dan suhu.</p></article>
+        <article class="card"><h3>3. Mencetak</h3><p>Printer menjalankan G-code: memanaskan bed dan nozzle, homing, lalu mencetak lapis demi lapis.</p></article>
+        <article class="card"><h3>4. Post-processing</h3><p>Melepas benda dari bed, membuang support, lalu menghaluskan (amplas) atau mengecat bila perlu.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap content two-col" id="parameter">
+      <div>
+        <h2>Parameter Slicing Penting</h2>
+        <dl class="defs">
+          <dt>Layer height</dt><dd>0,1–0,3 mm. Lebih tipis menghasilkan permukaan lebih halus tetapi waktu cetak lebih lama.</dd>
+          <dt>Wall / perimeter</dt><dd>Jumlah garis dinding luar, umumnya 2–4. Menentukan kekuatan sisi benda.</dd>
+          <dt>Infill</dt><dd>Kepadatan dan pola isi dalam (mis. 15–30 % grid/gyroid).</dd>
+          <dt>Support</dt><dd>Penyangga untuk bagian menggantung (overhang &gt; ±45°).</dd>
+          <dt>Adhesion</dt><dd>Skirt, brim, atau raft untuk membantu lapisan pertama menempel.</dd>
+          <dt>Print speed</dt><dd>±40–100 mm/s. Lebih cepat berarti kualitas cenderung turun.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Jenis Teknologi Additive</h2>
+        <dl class="defs">
+          <dt>FDM / FFF</dt><dd>Filamen termoplastik dilelehkan dan diekstrusi, seperti model di atas.</dd>
+          <dt>SLA / DLP / MSLA</dt><dd>Resin cair dikeraskan lapis demi lapis dengan sinar UV. Detail sangat halus.</dd>
+          <dt>SLS</dt><dd>Serbuk plastik (nylon) disinter dengan laser, tanpa support.</dd>
+          <dt>SLM / DMLS</dt><dd>Serbuk logam dilelehkan dengan laser untuk komponen logam.</dd>
+          <dt>Binder Jetting</dt><dd>Serbuk direkatkan dengan cairan pengikat.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap content" id="filamen">
+      <h2>Filamen &amp; Kalkulator Bahan</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th scope="col">Bahan</th><th scope="col">Nozzle (°C)</th><th scope="col">Bed (°C)</th><th scope="col">Massa jenis (g/cm³)</th><th scope="col">Sifat</th></tr></thead>
+          <tbody id="fil-table"></tbody>
+        </table>
+      </div>
+      <div class="calc" id="kalkulator">
+        <h3>Estimasi Massa &amp; Biaya Filamen</h3>
+        <div class="calc-grid">
+          <label><span>Bahan</span><select id="fil-mat"></select></label>
+          <label><span>Volume bahan tercetak (cm³)</span><input type="number" id="fil-vol" value="20" min="0.1" step="0.5" inputmode="decimal"></label>
+          <label><span>Harga filamen (Rp/kg)</span><input type="number" id="fil-price" value="250000" min="0" step="5000" inputmode="numeric"></label>
+        </div>
+        <div class="calc-out" id="fil-out"></div>
+        <p class="muted small">Volume bahan dapat dilihat dari estimasi slicer (sudah memperhitungkan infill dan support). Panjang filamen dihitung untuk diameter 1,75 mm.</p>
+      </div>
+    </section>
+
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Mengawasi printer saat mencetak, terutama lapisan pertama.</li>
+            <li>Membiarkan nozzle dan bed dingin sebelum melepas benda atau melakukan perawatan.</li>
+            <li>Menempatkan printer di ruang berventilasi, terutama untuk ABS/ASA.</li>
+            <li>Memakai kacamata saat membuang support atau memotong sisa cetak.</li>
+            <li>Mematikan dan mencabut daya sebelum mengganti nozzle atau membersihkan bagian dalam.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Menyentuh nozzle atau heater block saat panas.</li>
+            <li>Meninggalkan printer menyala tanpa pengawasan dalam waktu lama.</li>
+            <li>Memasukkan tangan ke area gerak saat printer berjalan.</li>
+            <li>Menarik paksa benda dari bed yang masih panas.</li>
+            <li>Menghirup asap filamen langsung di ruangan tertutup.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum</h2>
+      <ol class="steps">
+        <li><strong>Desain</strong> benda di CAD dan ekspor ke STL/3MF.</li>
+        <li><strong>Slicing:</strong> atur bahan, layer height, infill, dan support, lalu simpan G-code ke kartu SD/USB.</li>
+        <li><strong>Persiapan printer:</strong> bersihkan build plate (alkohol), pasang filamen, dan pastikan bed rata (leveling).</li>
+        <li><strong>Preheat</strong> nozzle dan bed sesuai bahan.</li>
+        <li><strong>Mulai cetak</strong> dan awasi lapisan pertama sampai menempel rata.</li>
+        <li><strong>Pantau</strong> proses. Hentikan bila terjadi spaghetti, warping, atau lapisan bergeser.</li>
+        <li><strong>Lepas benda</strong> setelah bed dingin dengan melenturkan pelat.</li>
+        <li><strong>Post-processing:</strong> buang support, amplas, dan ukur dimensi.</li>
+        <li><strong>Bersihkan</strong> area kerja dan simpan filamen dalam wadah kering.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Additive manufacturing</dt><dd>Proses membuat benda dengan menambah bahan lapis demi lapis.</dd>
+        <dt>STL</dt><dd>Format file model 3D berupa jaring segitiga.</dd>
+        <dt>Slicer</dt><dd>Perangkat lunak pembuat G-code lapis demi lapis.</dd>
+        <dt>Layer height</dt><dd>Tinggi satu lapisan cetak.</dd>
+        <dt>Infill</dt><dd>Struktur pengisi bagian dalam benda.</dd>
+        <dt>Support</dt><dd>Penyangga sementara untuk bagian menggantung.</dd>
+        <dt>Warping</dt><dd>Benda melengkung atau terangkat karena penyusutan.</dd>
+        <dt>Stringing</dt><dd>Benang plastik tipis di antara bagian benda.</dd>
+        <dt>Retraction</dt><dd>Filamen ditarik balik saat nozzle berpindah agar tidak menetes.</dd>
+        <dt>Leveling</dt><dd>Menyetel bed agar sejajar dengan lintasan nozzle.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Model ini bukan replika produk merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/printer-3d.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    const $ = (s) => document.querySelector(s);
+    $('#fil-table').innerHTML = data.filaments.map((f) => `<tr><th scope="row">${f.name}</th><td>${f.nozzle}</td><td>${f.bed}</td><td>${f.density.toString().replace('.', ',')}</td><td>${f.note}</td></tr>`).join('');
+    $('#fil-mat').innerHTML = data.filaments.map((f, i) => `<option value="${i}">${f.name}</option>`).join('');
+    const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    function compute() {
+      const f = data.filaments[+$('#fil-mat').value];
+      const V = +$('#fil-vol').value, price = +$('#fil-price').value;
+      if (!(V > 0)) { $('#fil-out').innerHTML = '<p class="muted">Isi volume.</p>'; return; }
+      const g = V * f.density;
+      const len = V / (Math.PI * Math.pow(0.0875, 2)) / 100;
+      $('#fil-out').innerHTML = `
+        <div class="result"><span>Massa filamen</span><strong>${g.toFixed(1).replace('.', ',')} g</strong><small>m = V × ρ = ${V} × ${f.density}</small></div>
+        <div class="result"><span>Panjang filamen</span><strong>${len.toFixed(1).replace('.', ',')} m</strong><small>Ø1,75 mm</small></div>
+        <div class="result"><span>Biaya bahan</span><strong>${rp(g / 1000 * price)}</strong><small>${rp(price)} per kg</small></div>`;
+    }
+    ['#fil-mat', '#fil-vol', '#fil-price'].forEach((id) => $(id).addEventListener('input', compute));
+    compute();
+
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>

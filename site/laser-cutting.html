@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laser Cutting · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, prinsip kerja, parameter, dan K3 mesin fiber laser cutting logam dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Bubut</a>
+        <a href="mesin-frais.html">Frais</a>
+        <a href="mesin-drill.html">Drill</a>
+        <a href="mesin-gerinda.html">Gerinda</a>
+        <a href="mesin-cnc.html">CNC</a>
+        <a href="printer-3d.html">3D Print</a>
+        <a href="laser-cutting.html" aria-current="page">Laser</a>
+        <a href="injection-molding.html">Injeksi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 12 · Pemotongan Termal</p>
+      <h1>Laser Cutting <span class="en">Fiber Laser Cutting Machine</span></h1>
+      <p class="lead">Mesin laser cutting memotong pelat logam dengan <strong>sinar laser berenergi tinggi yang difokuskan</strong> dan <strong>gas bantu</strong> yang meniup logam cair keluar dari alur potong. Kepala potong digerakkan CNC sehingga dapat memotong kontur rumit dengan cepat dan presisi.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin laser cutting">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <ol class="gcode" id="gcode" hidden aria-label="Program"></ol>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Kerja</h2>
+      <div class="cards three">
+        <article class="card"><h3>Sinar Terfokus</h3><p>Sinar laser difokuskan lensa menjadi titik sangat kecil sehingga kerapatan energinya cukup untuk melelehkan atau menguapkan logam.</p></article>
+        <article class="card"><h3>Gas Bantu</h3><p>Gas bertekanan meniup logam cair keluar dari alur. O₂ untuk baja karbon (lebih cepat, tepi teroksidasi), N₂ untuk stainless/aluminium (tepi bersih).</p></article>
+        <article class="card"><h3>Gerak CNC</h3><p>Kepala potong digerakkan CNC mengikuti kontur gambar (DXF) dengan jarak nozzle yang dijaga konstan oleh sensor.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap content two-col" id="parameter">
+      <div>
+        <h2>Parameter Pemotongan</h2>
+        <dl class="defs">
+          <dt>Daya laser (kW)</dt><dd>Menentukan tebal maksimum dan kecepatan potong.</dd>
+          <dt>Kecepatan potong</dt><dd>Terlalu cepat membuat pelat tidak tembus atau timbul dross. Terlalu lambat membuat kerf lebar dan tepi terbakar.</dd>
+          <dt>Posisi fokus</dt><dd>Letak titik fokus terhadap permukaan pelat (di atas, pada, atau di bawah permukaan).</dd>
+          <dt>Tekanan &amp; jenis gas</dt><dd>O₂ bertekanan rendah, N₂ bertekanan tinggi.</dd>
+          <dt>Jarak nozzle (stand-off)</dt><dd>Umumnya 0,5–1,5 mm, dijaga oleh sensor kapasitif.</dd>
+          <dt>Kompensasi kerf</dt><dd>Lintasan digeser setengah lebar kerf agar ukuran potongan tepat.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Jenis Mesin Pemotong Termal</h2>
+        <dl class="defs">
+          <dt>Fiber laser</dt><dd>Efisien dan cepat untuk logam tipis–sedang. Dapat memotong logam reflektif (aluminium, tembaga).</dd>
+          <dt>CO₂ laser</dt><dd>Cocok untuk non-logam (akrilik, kayu, kain) dan logam tertentu.</dd>
+          <dt>Plasma cutting</dt><dd>Busur plasma untuk pelat tebal, presisi lebih rendah, biaya lebih murah.</dd>
+          <dt>Waterjet</dt><dd>Air bertekanan sangat tinggi dengan abrasif, tanpa panas. Memotong hampir semua bahan.</dd>
+          <dt>Oxy-fuel</dt><dd>Nyala api oksigen-asetilena untuk baja karbon sangat tebal.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memastikan pintu dan kabin pengaman tertutup serta interlock berfungsi.</li>
+            <li>Menyalakan penghisap asap (fume extraction) sebelum memotong.</li>
+            <li>Memeriksa dan membersihkan protective window serta nozzle secara berkala.</li>
+            <li>Mengikat tabung gas dan memeriksa kebocoran sambungan.</li>
+            <li>Memakai sarung tangan saat mengambil potongan, karena tepinya tajam dan panas.</li>
+            <li>Menyediakan APAR (alat pemadam) di dekat mesin.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Melihat langsung area potong tanpa pelindung (laser kelas 4).</li>
+            <li>Mengakali interlock pintu atau membuka kabin saat laser aktif.</li>
+            <li>Memotong bahan yang tidak diketahui jenisnya, mis. PVC yang menghasilkan gas klorin.</li>
+            <li>Membiarkan sisa terak dan potongan kecil menumpuk di bawah meja (risiko kebakaran).</li>
+            <li>Meninggalkan mesin saat memotong.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum</h2>
+      <ol class="steps">
+        <li><strong>Persiapan file:</strong> gambar kontur di CAD dan ekspor ke DXF.</li>
+        <li><strong>Nyalakan</strong> chiller, lalu sumber laser, dan buka katup gas.</li>
+        <li><strong>Impor &amp; nesting:</strong> atur tata letak potongan dan lead-in, lalu pilih parameter sesuai bahan dan tebal.</li>
+        <li><strong>Muat pelat</strong> di slat table dan periksa kerataannya.</li>
+        <li><strong>Kalibrasi</strong> sensor jarak nozzle dan temukan tepi pelat (edge finding).</li>
+        <li><strong>Simulasi/frame:</strong> jalankan lintasan tanpa laser untuk memeriksa posisi.</li>
+        <li><strong>Potong</strong> dengan pintu tertutup sambil memantau melalui jendela pengaman.</li>
+        <li><strong>Ambil potongan</strong> setelah dingin, lalu periksa ukuran dan dross.</li>
+        <li><strong>Matikan</strong> laser, gas, lalu chiller. Bersihkan meja dari terak.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Assist gas</dt><dd>Gas bantu (O₂, N₂, udara) untuk meniup lelehan logam.</dd>
+        <dt>Dross</dt><dd>Terak yang menempel di sisi bawah potongan.</dd>
+        <dt>DXF</dt><dd>Format file gambar 2D untuk mesin potong.</dd>
+        <dt>Edge finding</dt><dd>Mendeteksi posisi dan kemiringan tepi pelat.</dd>
+        <dt>Kerf</dt><dd>Lebar alur bahan yang terbuang.</dd>
+        <dt>Lead-in</dt><dd>Jalur awal dari titik piercing menuju kontur.</dd>
+        <dt>Nesting</dt><dd>Tata letak potongan agar hemat bahan.</dd>
+        <dt>Piercing</dt><dd>Melubangi pelat di titik awal potong.</dd>
+        <dt>Protective window</dt><dd>Kaca pelindung lensa fokus.</dd>
+        <dt>Skeleton</dt><dd>Sisa pelat setelah potongan diambil.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Model ini bukan replika produk merek tertentu. Sinar laser fiber sebenarnya tidak terlihat; warna merah hanya ilustrasi.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/laser-cutting.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>
