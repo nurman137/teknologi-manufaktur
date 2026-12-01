@@ -372,11 +372,16 @@ export class MachineViewer {
     this.pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera);
     const hits = this.raycaster.intersectObject(this.root, true);
+    let behindGlass = null;
     for (const h of hits) {
       const k = this.keyOf(h.object);
-      if (k) return k;
+      if (!k) continue;
+      // Kaca/jendela transparan dilewati agar komponen di baliknya bisa diklik.
+      const mat = h.object.material;
+      if (mat && mat.transparent && mat.opacity < 0.6) { behindGlass = behindGlass || k; continue; }
+      return k;
     }
-    return null;
+    return behindGlass;
   }
 
   resize() {

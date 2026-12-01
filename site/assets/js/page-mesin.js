@@ -143,6 +143,7 @@ export async function initMachinePage(data) {
     btnPause.setAttribute('aria-pressed', String(p));
   }
   function resetUi() {
+    showProgram(null);
     setPaused(false);
     setActive(null);
     currentSteps = null;
@@ -150,8 +151,32 @@ export async function initMachinePage(data) {
     progress.style.width = '0%';
   }
 
+  // Panel program G-code (opsional, bila elemen #gcode ada dan operasi punya `program`)
+  const gcodeBox = $('#gcode');
+  let currentProgram = null;
+  function showProgram(op) {
+    if (!gcodeBox) return;
+    currentProgram = op && op.program ? op.program : null;
+    gcodeBox.hidden = !currentProgram;
+    if (currentProgram) {
+      gcodeBox.innerHTML = currentProgram.map((l, i) => `<li data-i="${i}"><code>${esc(l.code)}</code>${l.note ? `<span>${esc(l.note)}</span>` : ''}</li>`).join('');
+    }
+  }
+  function highlightProgram(t) {
+    if (!gcodeBox || !currentProgram) return;
+    let idx = -1;
+    currentProgram.forEach((l, i) => { if (t >= l.t) idx = i; });
+    gcodeBox.querySelectorAll('li').forEach((li) => {
+      const on = +li.dataset.i === idx;
+      if (on && !li.classList.contains('on')) li.scrollIntoView({ block: 'nearest' });
+      li.classList.toggle('on', on);
+      li.classList.toggle('done', +li.dataset.i < idx);
+    });
+  }
+
   async function runOperation(name, prefix = '') {
     const op = V.operations[name];
+    showProgram(op);
     currentSteps = op.steps;
     stepPrefix = prefix;
     setActive(name);
@@ -252,6 +277,7 @@ export async function initMachinePage(data) {
       let s = currentSteps[0];
       for (const st of currentSteps) if (t >= st.t) s = st;
       setCaption(stepPrefix + s.text);
+      highlightProgram(t);
       progress.style.width = `${Math.min(100, (t / viewer.opDuration) * 100)}%`;
     } else if (!viewer.opAction) {
       progress.style.width = '0%';

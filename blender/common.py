@@ -65,6 +65,19 @@ class Mats:
         self.TRAY = material("Bak_Geram", "#43474C", 0.4, 0.6)
         self.BLUE = material("Biru_Ragum", "#2F5E9E", 0.2, 0.45)
         self.HOSE = material("Selang_Coolant", "#3A3F45", 0.1, 0.5)
+        self.GLASS = glass("Kaca", "#BFD9F2", 0.25)
+
+
+def glass(name, hex_color, alpha):
+    """Material transparan (jendela, pelindung) - diekspor glTF dengan alphaMode BLEND."""
+    m = material(name, hex_color, 0.0, 0.1)
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Alpha"].default_value = alpha
+    try:
+        m.surface_render_method = "BLENDED"
+    except AttributeError:
+        m.blend_method = "BLEND"
+    return m
 
 
 # ---------------------------------------------------------------------------

@@ -282,3 +282,12 @@ a.machine-card:hover { transform: translateY(-2px); border-color: var(--accent);
 .result.good strong { color: var(--good); }
 .result.warn strong { color: var(--warn); }
 .result.bad strong { color: var(--bad); }
+
+/* ---------- panel program G-code ---------- */
+.gcode { list-style: none; margin: 0; padding: 6px 0; max-height: 168px; overflow-y: auto; background: #0f1720; border-radius: 8px; font-size: .84rem; }
+.gcode li { display: flex; gap: 12px; padding: 2px 12px; color: #8b98a6; align-items: baseline; }
+.gcode li code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #c8d3de; white-space: pre; min-width: 17ch; }
+.gcode li span { font-size: .8rem; }
+.gcode li.done code { color: #6b7886; }
+.gcode li.on { background: #1f6feb33; color: #d6e6ff; }
+.gcode li.on code { color: #7fb4ff; font-weight: 700; }
