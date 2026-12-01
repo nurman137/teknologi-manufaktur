@@ -4,19 +4,28 @@ Media pembelajaran mata kuliah **Teknologi Manufaktur (MS702)**, D3 Teknik Mesin
 Mahasiswa dapat memutar model 3D mesin perkakas, mengklik komponennya, melihat
 animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 
-## Status
+## Isi situs (13 halaman, mengikuti RPS)
 
-| Mesin | Status |
-|---|---|
-| Mesin Bubut (engine lathe) | ✅ Prototipe |
-| Mesin Frais vertikal & horizontal | ✅ Prototipe |
-| Mesin Gergaji (horizontal band saw) | ✅ Prototipe |
-| Kerja Bangku (bench work) | ✅ Prototipe |
-| Mesin Drill duduk | ✅ Prototipe |
-| Mesin Gerinda datar & duduk | ✅ Prototipe |
-| CNC Milling & CNC Turning (dengan panel program G-code) | ✅ Prototipe |
-| 3D Printing (FDM), Laser Cutting, Injection Molding | ✅ Prototipe |
-| Wire Cut & EDM Sinker | ✅ Prototipe |
+| Pertemuan | Halaman | Model & animasi |
+|---|---|---|
+| 1 | Mesin Gergaji (band saw) | stock setup, cutting |
+| 2 | Kerja Bangku | menjepit, menggores, menggergaji, mengikir, menitik |
+| 1 | Mesin Bubut | facing, turning, tailstock |
+| 3 | Mesin Frais (vertikal & horizontal) | gerak X-Y-Z, slot milling, slab milling |
+| 3 | Mesin Drill | pengeboran tembus, tinggi meja |
+| 3 | Mesin Gerinda (datar & duduk) | surface grinding, mengasah pahat |
+| 4 | Finishing & Pengukuran | jangka sorong, mikrometer, run-out + latihan membaca skala |
+| 5–6, 10–11 | Mesin CNC (milling & turning) | program G-code berjalan bersama animasi |
+| 7, 9 | 3D Printing (FDM) | homing, cetak lapis demi lapis + G-code |
+| 12 | Laser Cutting | muat pelat, memotong kontur, ambil potongan |
+| 13 | Injection Molding | satu siklus injeksi lengkap |
+| 14–15 | Wire Cut & EDM Sinker | memotong kontur, membentuk rongga |
+
+Setiap halaman berisi: model 3D (klik komponen untuk penjelasan), animasi cara kerja,
+materi, K3, langkah kerja, kuis 3D, kuis pilihan ganda (urutan pilihan diacak),
+dan glosarium. Beberapa halaman memiliki kalkulator.
+
+Hosting: lihat **[PANDUAN-HOSTING.md](PANDUAN-HOSTING.md)**.
 
 ## Struktur folder
 
@@ -32,6 +41,7 @@ site/                     <- folder yang diunggah ke hosting
   mesin-cnc.html          halaman mesin CNC (pilihan milling / turning)
   printer-3d.html, laser-cutting.html, injection-molding.html
   mesin-edm.html          halaman wire cut & EDM sinker
+  finishing.html          halaman finishing & pengukuran (dengan latihan membaca skala)
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
@@ -53,6 +63,7 @@ blender/
   cnc_milling.py, cnc_turning.py       skrip mesin CNC
   printer_3d.py, laser_cutting.py, injection_molding.py
   wire_cut.py, edm_sinker.py
+  alat_ukur.py            skrip alat ukur & finishing
   common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
   *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
@@ -85,6 +96,7 @@ sama dengan nama objek di Blender.
    - Injection molding: `Injection_Cycle`, `Safety_Gate`
    - Wire cut: `Spindle_Rotation` + `Spindle_Rotation_Wire`, `Tank_Fill`, `Wire_Cutting`
    - EDM sinker: `Tank_Fill`, `EDM_Sinking`
+   - Alat ukur: `Caliper_Measure`, `Micrometer_Measure`, `Runout_Check`
 
    Untuk animasi program CNC, isi `program` di file data berupa daftar baris G-code
    beserta waktu mulainya (detik). Baris yang sedang dijalankan disorot di panel program.
@@ -132,6 +144,9 @@ Lalu buka <http://localhost:8000>.
 
 ## Hosting
 
-Situs ini sepenuhnya statis (HTML, CSS, JS, GLB), tanpa server dan database.
-Unggah **isi folder `site/`** ke layanan hosting statis apa pun. Pastikan file
-`.glb` ikut terunggah.
+Unggah **isi folder `site/`** ke hosting statis. Panduan lengkap dan daftar pemeriksaan
+ada di [PANDUAN-HOSTING.md](PANDUAN-HOSTING.md). Paket ZIP dapat dibuat dengan:
+
+```bash
+cd site && zip -qr -9 ../dist/teknologi-manufaktur-site.zip .
+```
