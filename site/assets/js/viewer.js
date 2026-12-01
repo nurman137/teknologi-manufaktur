@@ -17,6 +17,7 @@ export class MachineViewer {
     this.onHover = onHover;
     this.onProgress = onProgress;
     this.meshesByKey = new Map();
+    this.removed = new Set();
     this.selected = null;
     this.hovered = null;
     this.marked = null;
@@ -78,10 +79,12 @@ export class MachineViewer {
     this.renderer.setAnimationLoop(() => this._tick());
   }
 
-  async load(url) {
+  async load(url, componentKeys = null) {
     const gltf = await new GLTFLoader().loadAsync(url, (e) => {
       if (this.onProgress && e.total) this.onProgress(e.loaded / e.total);
     });
+    this.unload();
+    if (componentKeys) this.keys = new Set(componentKeys);
     this.root = gltf.scene;
     this.scene.add(this.root);
 
@@ -106,6 +109,12 @@ export class MachineViewer {
     this.mixer = new THREE.AnimationMixer(this.root);
     this.clips = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
     this.mixer.addEventListener('finished', (e) => {
+      // Lapisan bahan yang sudah "terbuang" di akhir klip tetap disembunyikan.
+      for (const t of e.action.getClip().tracks) {
+        if (!t.name.endsWith('.scale')) continue;
+        const n = this.nodes[t.name.slice(0, -'.scale'.length)];
+        if (n && Math.min(n.scale.x, n.scale.y, n.scale.z) < 0.01) this.removed.add(n);
+      }
       if (e.action === this.opAction && this._opResolve) {
         const r = this._opResolve;
         this._opResolve = null;
@@ -115,6 +124,23 @@ export class MachineViewer {
 
     this._fitHome();
     this.resetCamera(false);
+  }
+
+  unload() {
+    if (!this.root) return;
+    if (this._opResolve) { const r = this._opResolve; this._opResolve = null; r('stopped'); }
+    this.mixer.stopAllAction();
+    this.mixer.uncacheRoot(this.root);
+    this.scene.remove(this.root);
+    this.root.traverse((o) => {
+      if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); }
+    });
+    this.root = null;
+    this.meshesByKey = new Map();
+    this.removed = new Set();
+    this.selected = this.hovered = this.marked = null;
+    this.opAction = null;
+    this.opName = null;
   }
 
   // ---------- komponen ----------
@@ -237,18 +263,14 @@ export class MachineViewer {
     a.halt(0.8);
   }
 
-  setFaced(faced) {
-    const n = this.nodes.Facing_Layer;
-    if (!n) return;
-    const s = faced ? HIDDEN_SCALE : 1;
-    n.scale.set(1, s, s);
+  _applyRemoved() {
+    for (const n of this.removed) n.scale.setScalar(HIDDEN_SCALE);
   }
 
   playOperation(name) {
     const a = this._action(name);
     if (!a) return Promise.resolve();
-    this.stopOperation({ keepState: true });
-    if (name === 'Turning') this.setFaced(true);
+    this.stopOperation();
     a.reset();
     a.setLoop(THREE.LoopOnce, 1);
     a.clampWhenFinished = true;
@@ -258,14 +280,13 @@ export class MachineViewer {
     return new Promise((res) => { this._opResolve = res; });
   }
 
-  stopOperation({ keepState = false } = {}) {
-    const faced = this.nodes.Facing_Layer && this.nodes.Facing_Layer.scale.y < 0.5;
+  stopOperation() {
     if (this.opAction) this.opAction.stop();
     if (this._opResolve) { const r = this._opResolve; this._opResolve = null; r('stopped'); }
     this.opAction = null;
     this.opName = null;
-    // stop() mengembalikan node ke kondisi awal; pertahankan status "sudah di-facing".
-    if (keepState) this.setFaced(faced);
+    // stop() mengembalikan node ke kondisi awal; bahan yang sudah terbuang tetap hilang.
+    this._applyRemoved();
   }
 
   get opTime() { return this.opAction ? this.opAction.time : 0; }
@@ -280,6 +301,7 @@ export class MachineViewer {
     for (const [o, b] of this.bind) {
       o.position.copy(b.p); o.quaternion.copy(b.q); o.scale.copy(b.s);
     }
+    this.removed.clear();
     this.paused = false;
   }
 

@@ -196,6 +196,7 @@ export const operations = {
   },
   Tailstock_Quill: {
     label: 'Tailstock Quill',
+    noSpindle: true,
     focus: 'Tailstock',
     view: [0.3, 0.45, 1],
     dist: 1.0,
@@ -205,6 +206,20 @@ export const operations = {
       { t: 2.5, text: 'Handwheel diputar balik dan quill mundur kembali.' },
     ],
   },
+};
+
+// Urutan "Simulasi Lengkap".
+export const sequence = {
+  label: 'Simulasi Lengkap',
+  start: 'Langkah 1/3 · Spindle dinyalakan. Benda kerja mulai berputar.',
+  focus: 'Workpiece',
+  view: [0.75, 0.75, 0.6],
+  dist: 0.75,
+  ops: [
+    { op: 'Facing', prefix: 'Langkah 2/3 · Facing: ' },
+    { op: 'Turning', prefix: 'Langkah 3/3 · Turning: ' },
+  ],
+  end: 'Selesai. Spindle dimatikan. Ujung benda kerja sudah rata (facing) dan diameternya berkurang dari Ø60 menjadi Ø50 mm (turning).',
 };
 
 // Tabel cutting speed acuan (m/min).
