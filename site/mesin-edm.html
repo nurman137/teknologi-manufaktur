@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wire Cut &amp; EDM · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar prinsip spark erosion, komponen, proses, dan K3 mesin wire cut dan EDM sinker dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Bubut</a>
+        <a href="mesin-frais.html">Frais</a>
+        <a href="mesin-drill.html">Drill</a>
+        <a href="mesin-gerinda.html">Gerinda</a>
+        <a href="mesin-cnc.html">CNC</a>
+        <a href="printer-3d.html">3D Print</a>
+        <a href="laser-cutting.html">Laser</a>
+        <a href="injection-molding.html">Injeksi</a>
+        <a href="mesin-edm.html" aria-current="page">EDM</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 14–15 · Pemesinan Non-Konvensional</p>
+      <h1>Wire Cut &amp; EDM <span class="en">Electrical Discharge Machining</span></h1>
+      <p class="lead">EDM mengikis logam dengan <strong>ribuan percikan listrik per detik</strong> antara elektroda dan benda kerja yang terendam cairan dielektrik, <strong>tanpa sentuhan dan tanpa gaya potong</strong>. Karena itu baja yang sudah dikeraskan dan bentuk rumit dapat dikerjakan dengan sangat presisi. Pilih tipe mesin di bawah.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin wire cut dan EDM">
+      <div class="variant-switch" id="variant-switch" role="tablist" aria-label="Tipe mesin EDM"></div>
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <ol class="gcode" id="gcode" hidden aria-label="Program G-code"></ol>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PRINSIP ===================== -->
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Spark Erosion</h2>
+      <ol class="steps">
+        <li><strong>Celah &amp; tegangan.</strong> Elektroda didekatkan ke benda kerja hingga celah ±0,01–0,1 mm di dalam dielektrik, lalu diberi tegangan pulsa.</li>
+        <li><strong>Ionisasi.</strong> Medan listrik memecah dielektrik di titik celah terdekat sehingga terbentuk kanal plasma.</li>
+        <li><strong>Percikan.</strong> Arus mengalir dan suhu mencapai ±8.000–12.000 °C, sehingga sedikit logam meleleh dan menguap.</li>
+        <li><strong>Pulsa berhenti.</strong> Kanal plasma runtuh, lalu dielektrik mendinginkan dan menyapu serpihan keluar.</li>
+        <li><strong>Berulang.</strong> Proses berulang ribuan kali per detik di titik-titik berbeda, sehingga benda kerja terkikis mengikuti bentuk elektroda atau lintasan kawat.</li>
+      </ol>
+    </section>
+
+    <section class="wrap content" id="perbandingan">
+      <h2>Wire Cut vs EDM Sinker</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th scope="col">Aspek</th><th scope="col">Wire Cut (Wire EDM)</th><th scope="col">EDM Sinker</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Elektroda</th><td>Kawat kuningan Ø0,1–0,3 mm yang terus berjalan</td><td>Elektroda berbentuk (tembaga/grafit) yang dibuat lebih dulu</td></tr>
+            <tr><th scope="row">Dielektrik</th><td>Air deionisasi</td><td>Oli dielektrik</td></tr>
+            <tr><th scope="row">Bentuk hasil</th><td>Kontur tembus 2D dan tirus (punch, die, profil)</td><td>Rongga tidak tembus 3D (cetakan, rusuk, tulisan)</td></tr>
+            <tr><th scope="row">Lubang awal</th><td>Perlu lubang start untuk kontur dalam</td><td>Tidak perlu</td></tr>
+            <tr><th scope="row">Contoh</th><td>Punch &amp; dies stamping, roda gigi presisi, ekstrusi</td><td>Rongga cetakan plastik/die casting, lubang buta bersudut</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap content two-col" id="parameter">
+      <div>
+        <h2>Parameter Proses</h2>
+        <dl class="defs">
+          <dt>Arus puncak (A)</dt><dd>Arus besar mengikis lebih cepat, tetapi permukaan lebih kasar dan keausan elektroda naik.</dd>
+          <dt>Pulse on-time (µs)</dt><dd>Lama percikan. On-time panjang membuat kawah percikan lebih besar.</dd>
+          <dt>Pulse off-time (µs)</dt><dd>Jeda untuk deionisasi dan pembuangan serpihan. Jeda terlalu pendek menyebabkan arcing.</dd>
+          <dt>Spark gap / overcut</dt><dd>Celah antara elektroda dan dinding rongga, dikompensasi dalam program atau ukuran elektroda.</dd>
+          <dt>Flushing</dt><dd>Aliran dielektrik untuk membuang serpihan. Flushing yang buruk membuat proses tidak stabil.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Kelebihan &amp; Keterbatasan</h2>
+        <dl class="defs">
+          <dt>Kelebihan</dt><dd>Dapat mengerjakan bahan sangat keras (baja dikeraskan, carbide), sudut dalam tajam, bagian tipis tanpa distorsi, presisi tinggi (±0,002–0,005 mm), tanpa bram.</dd>
+          <dt>Keterbatasan</dt><dd>Hanya untuk bahan konduktif, laju pengikisan lambat, elektroda ikut aus (sinker), dan permukaan memiliki lapisan terpengaruh panas tipis (recast layer).</dd>
+          <dt>Kualitas permukaan</dt><dd>Ditentukan oleh kondisi pulsa. Biasanya dibuat roughing lalu beberapa kali finishing (skim cut pada wire cut).</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memastikan level dielektrik cukup di atas area percikan (terutama oli pada EDM sinker).</li>
+            <li>Memeriksa sensor api, sensor level oli, dan pemadam otomatis.</li>
+            <li>Menjaga ventilasi atau penghisap uap oli.</li>
+            <li>Memakai sarung tangan tahan kimia saat menangani oli, resin, atau benda kerja basah.</li>
+            <li>Mematikan generator sebelum menyentuh elektroda, kawat, atau benda kerja.</li>
+            <li>Membersihkan tumpahan oli atau air agar lantai tidak licin.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Menyentuh elektroda atau kawat saat generator aktif (bahaya sengatan listrik).</li>
+            <li>Menjalankan EDM sinker dengan level oli rendah.</li>
+            <li>Merokok atau membawa api terbuka di dekat mesin EDM berbahan oli.</li>
+            <li>Meninggalkan EDM sinker beroperasi lama tanpa sistem pemadam aktif.</li>
+            <li>Membuang air dielektrik atau oli bekas sembarangan (limbah B3).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum</h2>
+      <div class="cards two">
+        <article class="card">
+          <h3>Wire Cut</h3>
+          <ol class="steps">
+            <li>Gambar kontur di CAD, lalu buat program (CAM) dengan offset kawat.</li>
+            <li>Bor lubang start bila konturnya tertutup di dalam benda kerja.</li>
+            <li>Jepit benda kerja dan sejajarkan (dial indicator).</li>
+            <li>Pasang kawat, lakukan threading, lalu periksa ketegakan kawat.</li>
+            <li>Cari titik referensi (edge/center finding).</li>
+            <li>Isi tangki dan pilih kondisi pemotongan.</li>
+            <li>Jalankan program, lalu lakukan skim cut untuk finishing bila perlu.</li>
+            <li>Ambil potongan dan ukur.</li>
+          </ol>
+        </article>
+        <article class="card">
+          <h3>EDM Sinker</h3>
+          <ol class="steps">
+            <li>Buat elektroda (milling tembaga/grafit) dengan ukuran dikurangi spark gap.</li>
+            <li>Pasang elektroda di holder dan sejajarkan.</li>
+            <li>Jepit benda kerja dan tentukan titik nol X/Y.</li>
+            <li>Tutup pintu tangki dan isi oli sampai level aman.</li>
+            <li>Touch-off untuk mencari Z0, lalu atur kedalaman.</li>
+            <li>Roughing dengan arus besar.</li>
+            <li>Finishing dengan arus kecil (bisa dengan elektroda kedua).</li>
+            <li>Kuras oli, bersihkan, lalu ukur rongga.</li>
+          </ol>
+        </article>
+      </div>
+      <p class="muted small">Kode program dan nama kondisi pemotongan (E-pack, technology table) berbeda pada setiap merek mesin. Ikuti manual mesin dan jobsheet di bengkel.</p>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas (untuk tipe mesin yang sedang dipilih).</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Arcing</dt><dd>Busur listrik terus-menerus di satu titik yang merusak permukaan.</dd>
+        <dt>Dielectric</dt><dd>Cairan isolator (air deionisasi atau oli) di celah percikan.</dd>
+        <dt>Electrode wear</dt><dd>Keausan elektroda akibat percikan.</dd>
+        <dt>Flushing</dt><dd>Aliran dielektrik untuk membuang serpihan.</dd>
+        <dt>Overcut / spark gap</dt><dd>Celah antara elektroda dan dinding hasil erosi.</dd>
+        <dt>Recast layer</dt><dd>Lapisan tipis logam yang membeku kembali di permukaan.</dd>
+        <dt>Skim cut</dt><dd>Pemotongan finishing tipis pada wire cut.</dd>
+        <dt>Start hole</dt><dd>Lubang awal untuk memasukkan kawat.</dd>
+        <dt>Threading</dt><dd>Memasukkan kawat melalui guide dan benda kerja.</dd>
+        <dt>Taper cutting</dt><dd>Pemotongan tirus dengan memiringkan kawat (sumbu U/V).</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Proporsinya mendekati mesin asli, tetapi bukan replika mesin merek tertentu. Diameter kawat, lebar alur, dan percikan dibesarkan agar terlihat.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/mesin-edm.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>

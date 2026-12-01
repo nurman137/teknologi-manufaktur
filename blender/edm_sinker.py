@@ -185,6 +185,8 @@ ram_keys += [(206, finish_end + GAP - EL0), (232, 0.0)]
 an.offset(ram, "location", 2, ram_keys)
 for pl in plugs:
     an.keys(pl, "scale", 2, plug_keys)
+    for i in (0, 1):   # sisa tipis di dasar rongga ikut hilang di akhir
+        an.keys(pl, "scale", i, [(0, 1.0), (195, 1.0), (196, 0.001)])
 flick = [(0, 0.001), (36, 0.001)]
 for k, fr in enumerate(range(37, 196, 2)):
     flick.append((fr, 1.0 if k % 2 == 0 else 0.45))
