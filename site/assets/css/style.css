@@ -300,7 +300,7 @@ a.machine-card:hover { transform: translateY(-2px); border-color: var(--accent);
 .practice-opts label { font-size: .88rem; display: flex; gap: 8px; align-items: center; }
 .practice-opts select, .practice-form input { font: inherit; font-size: .95rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
 .practice-figure { overflow-x: auto; background: var(--surface-2); border-radius: 10px; padding: 8px; }
-.practice-svg { display: block; min-width: 560px; height: auto; }
+.practice-svg { display: block; min-width: 480px; height: auto; }
 .practice-svg .scale-main { fill: #cfd6dd; }
 .practice-svg .scale-vernier { fill: #e8ecef; stroke: #9aa5b1; }
 .practice-svg .tick { stroke: #1b232c; stroke-width: 1.4; }
@@ -315,7 +315,7 @@ a.machine-card:hover { transform: translateY(-2px); border-color: var(--accent);
 .practice-feedback.ok { background: var(--good-soft); padding: 8px 12px; border-radius: 8px; }
 .practice-feedback.no { background: var(--bad-soft); padding: 8px 12px; border-radius: 8px; }
 .practice-score { margin: 6px 0 0; }
-@media (min-width: 1100px) { .practice-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1240px) { .practice-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* ---------- navigasi satu baris yang bisa digeser ---------- */
 .site-header .wrap { flex-wrap: nowrap; }

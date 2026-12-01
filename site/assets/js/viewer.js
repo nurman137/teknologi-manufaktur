@@ -28,7 +28,13 @@ export class MachineViewer {
     this.clock = new THREE.Clock();
 
     const w = container.clientWidth, h = container.clientHeight;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    try {
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (err) {
+      throw new Error('WEBGL_UNAVAILABLE');
+    }
+    this.renderer.domElement.setAttribute('role', 'img');
+    this.renderer.domElement.setAttribute('aria-label', 'Model 3D interaktif. Seret untuk memutar, scroll untuk zoom.');
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -53,7 +59,8 @@ export class MachineViewer {
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(1.5, 3.2, 2.2);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 8 });
     sun.shadow.bias = -0.0005;
     this.scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.5));
@@ -76,6 +83,10 @@ export class MachineViewer {
 
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(container);
+    this.visible = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => { this.visible = entries[0].isIntersecting; }).observe(container);
+    }
     this.renderer.setAnimationLoop(() => this._tick());
   }
 
@@ -415,6 +426,16 @@ export class MachineViewer {
       if (tw.t >= 1) this.camTween = null;
     }
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    if (this.visible && !document.hidden) this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Apakah komponen terlihat (skala tidak nol) - dipakai kuis 3D. */
+  isVisible(key) {
+    const meshes = this.meshesByKey.get(key) || [];
+    const v = new THREE.Vector3();
+    return meshes.some((m) => {
+      m.getWorldScale(v);
+      return m.visible && Math.min(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)) > 0.01;
+    });
   }
 }

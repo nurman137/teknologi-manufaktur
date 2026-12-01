@@ -381,9 +381,9 @@ parent(face_layer, workpiece)
 # ---------------------------------------------------------------------------
 p = Part("Lead_Screw")
 p.cyl((-0.62, -0.245, 0.95), (0.90, -0.245, 0.95), 0.012, M_STEEL_DARK, seg=24)
-for i in range(150):  # kesan ulir
-    x = -0.615 + i * 0.01
-    p.cyl((x, -0.245, 0.95), (x + 0.004, -0.245, 0.95), 0.0135, M_STEEL_DARK, seg=16)
+for i in range(100):  # kesan ulir
+    x = -0.615 + i * 0.015
+    p.cyl((x, -0.245, 0.95), (x + 0.005, -0.245, 0.95), 0.0135, M_STEEL_DARK, seg=10)
 p.build()
 
 p = Part("Feed_Rod")

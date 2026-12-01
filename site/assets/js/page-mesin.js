@@ -13,6 +13,10 @@ const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
  * atau satu varian langsung { machine, groups, components, operations, sequence }.
  */
 export async function initMachinePage(data) {
+  // Menu satu baris di layar kecil: geser agar halaman aktif terlihat
+  const nav = document.querySelector('.site-header nav');
+  const cur = nav && nav.querySelector('[aria-current="page"]');
+  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2;
   const variants = data.variants || [data];
   let V = variants[0];
   let comps = V.components;
@@ -21,7 +25,9 @@ export async function initMachinePage(data) {
   let mode = 'explore'; // 'explore' | 'quiz3d'
   let quiz3d = null;
 
-  const viewer = new MachineViewer(stage, {
+  let viewer;
+  try {
+    viewer = new MachineViewer(stage, {
     onSelect: (key) => { if (mode !== 'quiz3d') selectComponent(key); },
     onHover: (key, e) => {
       if (!key || mode === 'quiz3d') { tooltip.hidden = true; return; }
@@ -33,6 +39,12 @@ export async function initMachinePage(data) {
     },
     onProgress: (f) => { $('#loader-bar').style.width = `${Math.round(f * 100)}%`; },
   });
+  } catch (err) {
+    console.error(err);
+    $('#loader').innerHTML = '<p>Browser atau perangkat ini tidak mendukung WebGL, sehingga model 3D tidak dapat ditampilkan. Coba gunakan Chrome, Edge, atau Firefox versi terbaru. Materi dan kuis di bawah tetap dapat dipelajari.</p>';
+    $$('.anim-bar, .side-panel, .variant-switch').forEach((e) => { e.hidden = true; });
+    return null;
+  }
 
   // ---------- varian (mis. frais vertikal / horizontal) ----------
   const switcher = $('#variant-switch');
@@ -266,6 +278,7 @@ export async function initMachinePage(data) {
     e.currentTarget.setAttribute('aria-pressed', String(on));
     viewer.setAutoRotate(on);
   });
+  if (!document.fullscreenEnabled) $('#btn-full').hidden = true;
   $('#btn-full').addEventListener('click', () => {
     const wrap = $('#viewer-wrap');
     if (document.fullscreenElement) document.exitFullscreen();
@@ -289,7 +302,13 @@ export async function initMachinePage(data) {
   // ---------- kuis 3D: tebak komponen ----------
   const QUIZ3D_ROUNDS = 10;
   function startQuiz3d() {
-    quiz3d = { round: 0, score: 0, order: shuffle(Object.keys(comps)).slice(0, QUIZ3D_ROUNDS) };
+    const seen = new Set();
+    const pool = Object.keys(comps).filter((k) => {
+      if (!viewer.isVisible(k) || seen.has(comps[k].name)) return false;
+      seen.add(comps[k].name);
+      return true;
+    });
+    quiz3d = { round: 0, score: 0, pool, order: shuffle(pool).slice(0, QUIZ3D_ROUNDS) };
     nextQuiz3d();
   }
   function nextQuiz3d() {
@@ -308,7 +327,7 @@ export async function initMachinePage(data) {
       return;
     }
     const key = quiz3d.order[quiz3d.round];
-    const opts = shuffle([key, ...shuffle(Object.keys(comps).filter((k) => k !== key)).slice(0, 3)]);
+    const opts = shuffle([key, ...shuffle(quiz3d.pool.filter((k) => k !== key)).slice(0, 3)]);
     viewer.mark(key);
     box.innerHTML = `
       <p class="eyebrow">Soal ${quiz3d.round + 1} dari ${quiz3d.order.length} · Skor ${quiz3d.score}</p>
@@ -381,7 +400,12 @@ export function initCalculator(cuttingSpeeds) {
 }
 
 // ---------- kuis pilihan ganda ----------
-export function initQuiz(questions) {
+export function initQuiz(rawQuestions) {
+  // Urutan pilihan diacak agar posisi jawaban benar tidak dapat ditebak.
+  const questions = rawQuestions.map((q) => {
+    const order = shuffle(q.options.map((_, i) => i));
+    return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+  });
   const root = $('#quiz');
   let answered = 0, score = 0;
   root.innerHTML = questions.map((q, i) => `
@@ -412,6 +436,6 @@ export function initQuiz(questions) {
       ? `<strong>Skor akhir: ${score} / ${questions.length} (${Math.round((score / questions.length) * 100)})</strong> <button type="button" class="btn" id="quiz-reset">Ulangi kuis</button>`
       : `Terjawab ${answered} dari ${questions.length} · Benar ${score}`;
     const r = $('#quiz-reset');
-    if (r) r.addEventListener('click', () => initQuiz(questions));
+    if (r) r.addEventListener('click', () => initQuiz(rawQuestions));
   };
 }
