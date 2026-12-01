@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesin Gerinda · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, cara kerja, roda gerinda, dan K3 mesin gerinda datar dan gerinda duduk dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Mesin Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Mesin Bubut</a>
+        <a href="mesin-frais.html">Mesin Frais</a>
+        <a href="mesin-drill.html">Mesin Drill</a>
+        <a href="mesin-gerinda.html" aria-current="page">Mesin Gerinda</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 3 · Job 2 · Pemesinan Konvensional</p>
+      <h1>Mesin Gerinda <span class="en">Grinding Machine</span></h1>
+      <p class="lead">Gerinda menyayat benda kerja dengan <strong>roda abrasif yang berputar sangat cepat</strong>. Ribuan butir keras pada roda masing-masing memotong geram yang sangat kecil, sehingga hasilnya <strong>sangat presisi dan halus</strong>, bahkan pada baja yang sudah dikeraskan. Pilih tipe mesin di bawah.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin gerinda">
+      <div class="variant-switch" id="variant-switch" role="tablist" aria-label="Tipe mesin gerinda"></div>
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PRINSIP ===================== -->
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Kerja</h2>
+      <div class="cards three">
+        <article class="card"><h3>Kecepatan Keliling Roda <span class="sym">v</span></h3><p>Umumnya 25–35 m/s, jauh lebih tinggi dari cutting speed pahat. Kecepatan ini <strong>tidak boleh melebihi</strong> batas yang tertera pada label roda.</p></article>
+        <article class="card"><h3>Depth of Cut</h3><p>Sangat kecil, sekitar 0,005–0,05 mm per langkah. Pada gerinda datar diatur dengan downfeed handwheel.</p></article>
+        <article class="card"><h3>Cross Feed</h3><p>Pergeseran samping di setiap langkah meja, biasanya ⅓ sampai ½ lebar roda, agar seluruh permukaan tergerinda merata.</p></article>
+      </div>
+
+      <div class="calc" id="kalkulator">
+        <h3>Kalkulator Kecepatan Roda (K3)</h3>
+        <div class="calc-grid">
+          <label><span>Diameter roda D (mm)</span><input type="number" id="gw-d" value="200" min="10" step="5" inputmode="decimal"></label>
+          <label><span>Putaran spindle n (rpm)</span><input type="number" id="gw-n" value="2800" min="1" step="50" inputmode="decimal"></label>
+          <label><span>Kecepatan maks. pada label roda (m/s)</span><input type="number" id="gw-vmax" value="35" min="1" step="1" inputmode="decimal"></label>
+        </div>
+        <div class="calc-out" id="gw-out"></div>
+        <p class="muted small">v = π × D × n / 60.000 (m/s). Putaran maksimum yang aman: n<sub>maks</sub> = 60.000 × v<sub>maks</sub> / (π × D). Selalu baca label pada roda. Jangan memasang roda yang batas putarannya lebih rendah dari putaran mesin.</p>
+      </div>
+    </section>
+
+    <!-- ===================== RODA GERINDA ===================== -->
+    <section class="wrap content" id="roda">
+      <h2>Kode Roda Gerinda</h2>
+      <p>Spesifikasi roda ditulis berurutan, misalnya <strong>A 46 K 5 V</strong>:</p>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th scope="col">Kode</th><th scope="col">Arti</th><th scope="col">Keterangan</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td>Jenis abrasif</td><td>A = aluminium oksida (untuk baja), C = silikon karbida (untuk besi tuang, non-ferro, carbide), CBN/Diamond untuk bahan sangat keras.</td></tr>
+            <tr><th scope="row">46</th><td>Ukuran butir (grit)</td><td>Angka kecil = kasar (12–36), sedang (46–80), halus (100–600).</td></tr>
+            <tr><th scope="row">K</th><td>Kekerasan (grade)</td><td>A–H lunak, I–P sedang, Q–Z keras. Bahan keras digerinda dengan roda lunak, dan sebaliknya.</td></tr>
+            <tr><th scope="row">5</th><td>Struktur</td><td>Kerapatan butir. Angka kecil = rapat, angka besar = renggang (berpori).</td></tr>
+            <tr><th scope="row">V</th><td>Bahan perekat (bond)</td><td>V = vitrified (keramik, paling umum), B = resinoid, R = rubber, M = metal.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== JENIS ===================== -->
+    <section class="wrap content two-col" id="jenis">
+      <div>
+        <h2>Jenis Mesin Gerinda</h2>
+        <dl class="defs">
+          <dt>Surface Grinder (gerinda datar)</dt><dd>Menggerinda permukaan rata. Meja bolak-balik dengan magnetic chuck.</dd>
+          <dt>Cylindrical Grinder</dt><dd>Menggerinda permukaan silindris luar atau dalam, benda kerja berputar di antara center.</dd>
+          <dt>Centerless Grinder</dt><dd>Menggerinda batang silindris tanpa center, untuk produksi massal.</dd>
+          <dt>Tool &amp; Cutter Grinder</dt><dd>Mengasah alat potong seperti end mill, reamer, dan mata bor.</dd>
+          <dt>Pedestal / Bench Grinder (gerinda duduk)</dt><dd>Untuk mengasah pahat dan mata bor, serta membuang bram.</dd>
+          <dt>Angle Grinder (gerinda tangan)</dt><dd>Portabel, untuk memotong dan menggerinda kasar, misalnya hasil las.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Perawatan Roda</h2>
+        <dl class="defs">
+          <dt>Ring Test</dt><dd>Ketuk roda kering yang digantung dengan palu kayu atau plastik. Bunyi nyaring berarti roda baik, bunyi sumbang berarti retak dan roda tidak boleh dipakai.</dd>
+          <dt>Mounting</dt><dd>Pasang dengan flens yang sama besar dan blotter (kertas peredam). Kencangkan secukupnya.</dd>
+          <dt>Balancing</dt><dd>Seimbangkan roda (khusus gerinda presisi) agar tidak bergetar.</dd>
+          <dt>Dressing &amp; Truing</dt><dd>Dengan diamond dresser: membuka butir tajam baru (dressing) dan membuat roda bulat serta rata kembali (truing).</dd>
+          <dt>Glazing &amp; Loading</dt><dd>Roda mengkilap (butir tumpul) atau tersumbat serbuk logam lunak. Keduanya diatasi dengan dressing.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai <strong>safety glasses</strong> atau face shield, masker debu, dan pelindung telinga bila perlu.</li>
+            <li>Melakukan ring test dan memeriksa batas putaran roda sebelum dipasang.</li>
+            <li>Berdiri di samping roda saat menyalakan mesin, lalu tunggu ±1 menit sampai putaran stabil.</li>
+            <li>Mengatur celah tool rest ≤ 3 mm dan spark guard ≤ 6 mm (gerinda duduk).</li>
+            <li>Memastikan magnetic chuck ON sebelum menggerinda (gerinda datar).</li>
+            <li>Memakai coolant dan mendinginkan benda kerja secara berkala.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Menjalankan mesin tanpa pelindung roda.</li>
+            <li>Menggerinda di sisi samping roda lurus.</li>
+            <li>Memakai roda yang retak atau melebihi batas putarannya.</li>
+            <li>Memakai sarung tangan yang dapat tersangkut di dekat roda gerinda duduk.</li>
+            <li>Menggerinda aluminium atau kayu di roda untuk baja (roda tersumbat dan bisa pecah).</li>
+            <li>Menghentikan roda dengan menekan benda kerja.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH KERJA ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Gerinda Datar</h2>
+      <ol class="steps">
+        <li><strong>Persiapan.</strong> Pelajari gambar kerja dan toleransi, lalu siapkan APD dan alat ukur (mikrometer).</li>
+        <li><strong>Periksa roda.</strong> Pastikan jenis roda sesuai, lalu lakukan dressing bila perlu.</li>
+        <li><strong>Bersihkan</strong> magnetic chuck dan benda kerja dari geram serta bram.</li>
+        <li><strong>Pasang benda kerja</strong> di chuck, lalu nyalakan magnet (ON).</li>
+        <li><strong>Atur langkah meja</strong> dengan reversing dogs, sehingga roda melewati benda kerja ±25 mm di kedua sisi.</li>
+        <li><strong>Nyalakan spindle</strong> dan coolant, lalu sentuhkan roda ke titik tertinggi benda kerja (touch off).</li>
+        <li><strong>Gerinda</strong> dengan pemakanan kasar, lalu halus (0,005–0,01 mm) di akhir. Lakukan beberapa langkah tanpa pemakanan (spark out).</li>
+        <li><strong>Ukur</strong> ketebalan dan kerataan setelah spindle berhenti.</li>
+        <li><strong>Matikan magnet</strong> (OFF), ambil benda kerja, lalu demagnetisasi bila perlu.</li>
+        <li><strong>Bersihkan</strong> mesin dan magnetic chuck.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas (untuk tipe mesin yang sedang dipilih).</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Abrasive</dt><dd>Butiran keras pemotong pada roda gerinda.</dd>
+        <dt>Bond</dt><dd>Bahan perekat butir abrasif.</dd>
+        <dt>Grit</dt><dd>Ukuran butir abrasif.</dd>
+        <dt>Grade</dt><dd>Tingkat kekerasan ikatan roda.</dd>
+        <dt>Dressing</dt><dd>Membuka butir tajam baru pada permukaan roda.</dd>
+        <dt>Truing</dt><dd>Membuat roda kembali bulat dan rata.</dd>
+        <dt>Glazing</dt><dd>Permukaan roda mengkilap karena butir tumpul.</dd>
+        <dt>Loading</dt><dd>Pori roda tersumbat serbuk logam.</dd>
+        <dt>Spark out</dt><dd>Beberapa langkah akhir tanpa pemakanan sampai bunga api hilang.</dd>
+        <dt>Burn</dt><dd>Benda kerja terbakar atau berubah warna karena panas berlebih.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Proporsinya mendekati mesin asli, tetapi bukan replika mesin merek tertentu. Lapisan yang digerinda diperbesar agar terlihat.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/mesin-gerinda.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+
+    // Kalkulator kecepatan keliling roda (khusus gerinda)
+    const $ = (s) => document.querySelector(s);
+    const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
+    function compute() {
+      const D = +$('#gw-d').value, n = +$('#gw-n').value, vmax = +$('#gw-vmax').value;
+      const out = $('#gw-out');
+      if (!(D > 0 && n > 0 && vmax > 0)) { out.innerHTML = '<p class="muted">Isi semua nilai.</p>'; return; }
+      const v = Math.PI * D * n / 60000;
+      const nmax = 60000 * vmax / (Math.PI * D);
+      const ok = v <= vmax;
+      out.innerHTML = `
+        <div class="result"><span>Kecepatan keliling</span><strong>${fmt(v)} m/s</strong><small>v = π × ${D} × ${n} / 60.000</small></div>
+        <div class="result"><span>Putaran maksimum aman</span><strong>${Math.floor(nmax)} rpm</strong><small>untuk v<sub>maks</sub> = ${vmax} m/s</small></div>
+        <div class="result ${ok ? 'good' : 'bad'}"><span>Status</span><strong>${ok ? 'Aman' : 'BAHAYA'}</strong><small>${ok ? 'Putaran mesin masih di bawah batas roda.' : 'Putaran melebihi batas roda. Roda dapat pecah! Ganti roda atau turunkan putaran.'}</small></div>`;
+    }
+    ['#gw-d', '#gw-n', '#gw-vmax'].forEach((id) => $(id).addEventListener('input', compute));
+    compute();
+
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>
