@@ -290,9 +290,11 @@ class Animator:
 
     @staticmethod
     def keys(obj, path, index, pairs):
+        # Frame dibulatkan: exporter glTF hanya mengambil sampel di frame bulat, sehingga
+        # keyframe pecahan di akhir klip bisa tidak ikut terekspor.
         for f, v in pairs:
             getattr(obj, path)[index] = v
-            obj.keyframe_insert(data_path=path, index=index, frame=f)
+            obj.keyframe_insert(data_path=path, index=index, frame=round(f))
 
     def offset(self, obj, path, index, pairs):
         """Keyframe relatif terhadap nilai diam."""

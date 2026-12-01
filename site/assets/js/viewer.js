@@ -17,6 +17,7 @@ export class MachineViewer {
     this.onProgress = onProgress;
     this.meshesByKey = new Map();
     this.removed = new Map();
+    this._pendingPersist = new Set();
     this.selected = null;
     this.hovered = null;
     this.marked = null;
@@ -110,9 +111,10 @@ export class MachineViewer {
     this.mixer.addEventListener('finished', (e) => {
       // Hasil akhir klip (bahan terbuang, garis gores, potongan jatuh, dst.) dipertahankan
       // sampai benda kerja baru dipasang atau scene di-reset.
+      // Nilai akhir baru diterapkan mixer setelah event ini, jadi snapshot dilakukan di _flushPersist().
       for (const t of e.action.getClip().tracks) {
         const n = this.nodes[t.name.slice(0, t.name.lastIndexOf('.'))];
-        if (n) this.removed.set(n, { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() });
+        if (n) this._pendingPersist.add(n);
       }
       if (e.action === this.opAction && this._opResolve) {
         const r = this._opResolve;
@@ -137,6 +139,7 @@ export class MachineViewer {
     this.root = null;
     this.meshesByKey = new Map();
     this.removed = new Map();
+    this._pendingPersist = new Set();
     this.selected = this.hovered = this.marked = null;
     this.opAction = null;
     this.opName = null;
@@ -282,6 +285,14 @@ export class MachineViewer {
     this.removed.clear();
   }
 
+  _flushPersist() {
+    if (!this._pendingPersist.size) return;
+    for (const n of this._pendingPersist) {
+      this.removed.set(n, { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() });
+    }
+    this._pendingPersist.clear();
+  }
+
   _applyRemoved() {
     for (const [n, t] of this.removed) { n.position.copy(t.p); n.quaternion.copy(t.q); n.scale.copy(t.s); }
   }
@@ -300,6 +311,7 @@ export class MachineViewer {
   }
 
   stopOperation() {
+    this._flushPersist();
     if (this.opAction) this.opAction.stop();
     if (this._opResolve) { const r = this._opResolve; this._opResolve = null; r('stopped'); }
     this.opAction = null;
@@ -377,7 +389,7 @@ export class MachineViewer {
 
   _tick() {
     const dt = Math.min(this.clock.getDelta(), 0.1);
-    if (this.mixer && !this.paused) this.mixer.update(dt * this.speed);
+    if (this.mixer && !this.paused) { this.mixer.update(dt * this.speed); this._flushPersist(); }
     if (this.camTween) {
       const tw = this.camTween;
       tw.t = Math.min(tw.t + dt / tw.dur, 1);
