@@ -14,7 +14,8 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 | Kerja Bangku (bench work) | ✅ Prototipe |
 | Mesin Drill duduk | ✅ Prototipe |
 | Mesin Gerinda datar & duduk | ✅ Prototipe |
-| CNC Milling, CNC Turning, 3D Printing, Laser Cutting, Injection Molding, Wire Cut, EDM | Direncanakan |
+| CNC Milling & CNC Turning (dengan panel program G-code) | ✅ Prototipe |
+| 3D Printing, Laser Cutting, Injection Molding, Wire Cut, EDM | Direncanakan |
 
 ## Struktur folder
 
@@ -27,6 +28,7 @@ site/                     <- folder yang diunggah ke hosting
   kerja-bangku.html       halaman kerja bangku (perkakas tangan)
   mesin-drill.html        halaman mesin drill duduk
   mesin-gerinda.html      halaman mesin gerinda (pilihan datar / duduk)
+  mesin-cnc.html          halaman mesin CNC (pilihan milling / turning)
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
@@ -45,6 +47,7 @@ blender/
   kerja_bangku.py         skrip meja kerja, ragum, dan perkakas tangan
   mesin_drill.py          skrip mesin drill duduk
   gerinda_datar.py, gerinda_duduk.py   skrip mesin gerinda
+  cnc_milling.py, cnc_turning.py       skrip mesin CNC
   common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
   *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
@@ -69,7 +72,11 @@ sama dengan nama objek di Blender.
    - Mesin drill: `Spindle_Rotation`, `Drilling`, `Table_Height`
    - Gerinda datar: `Spindle_Rotation`, `Chuck_On`, `Surface_Grinding`
    - Gerinda duduk: `Spindle_Rotation`, `Tool_Sharpening`
+   - CNC milling: `Spindle_Rotation`, `Door`, `Tool_Change`, `Slot_Program`
+   - CNC turning: `Spindle_Rotation`, `Door`, `Chuck_Clamp`, `Turret_Index`, `Turning_Program`
 
+   Untuk animasi program CNC, isi `program` di file data berupa daftar baris G-code
+   beserta waktu mulainya (detik). Baris yang sedang dijalankan disorot di panel program.
    Semua klip yang namanya diawali `Spindle_Rotation` diputar bersama sebagai gerak
    utama mesin (spindle / pita). Frame 0 setiap klip harus sama dengan posisi diam
    model, karena exporter glTF memakai frame 0 sebagai posisi awal.
