@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesin Bubut · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, cara kerja, dan K3 mesin bubut konvensional (engine lathe) dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-bubut.html" aria-current="page">Mesin Bubut</a>
+        <span class="soon" title="Segera hadir">Mesin Frais</span>
+        <span class="soon" title="Segera hadir">Band Saw</span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 1 · Job 1 · Pemesinan Konvensional</p>
+      <h1>Mesin Bubut <span class="en">Engine Lathe</span></h1>
+      <p class="lead">Mesin bubut membentuk benda kerja silindris dengan cara <strong>memutar benda kerja</strong>, sementara <strong>pahat (cutting tool)</strong> bergerak menyayat permukaannya. Putar dan perbesar model di bawah, klik komponennya, lalu jalankan animasi untuk melihat cara kerjanya.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin bubut">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja">
+              <button type="button" class="btn primary" data-op="sequence">▶ Simulasi Lengkap</button>
+              <button type="button" class="btn" data-op="Spindle_Rotation">Spindle Rotation</button>
+              <button type="button" class="btn" data-op="Facing">Facing</button>
+              <button type="button" class="btn" data-op="Turning">Turning</button>
+              <button type="button" class="btn" data-op="Tailstock_Quill">Tailstock Quill</button>
+            </div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PRINSIP KERJA ===================== -->
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Kerja</h2>
+      <p>Proses bubut (<em>turning process</em>) melibatkan tiga gerakan dan parameter utama berikut.</p>
+      <div class="cards three">
+        <article class="card">
+          <h3>Cutting Speed <span class="sym">V<sub>c</sub></span></h3>
+          <p>Kecepatan keliling permukaan benda kerja yang berputar terhadap ujung pahat, dalam <strong>m/min</strong>. Nilainya bergantung pada bahan benda kerja dan bahan pahat.</p>
+        </article>
+        <article class="card">
+          <h3>Feed <span class="sym">f</span></h3>
+          <p>Jarak pergeseran pahat setiap satu putaran benda kerja, dalam <strong>mm/rev</strong>. Feed yang kecil menghasilkan permukaan lebih halus, sedangkan feed besar mempercepat pemakanan (roughing).</p>
+        </article>
+        <article class="card">
+          <h3>Depth of Cut <span class="sym">a</span></h3>
+          <p>Tebal lapisan yang disayat dalam satu kali pemakanan, dalam <strong>mm</strong>. Diameter berkurang sebesar <strong>2 × a</strong>, karena pemakanan terjadi di sekeliling benda kerja.</p>
+        </article>
+      </div>
+
+      <div class="formula-row">
+        <div class="formula">
+          <p class="eyebrow">Spindle speed</p>
+          <p class="eq">n = <span class="frac"><span>1000 × V<sub>c</sub></span><span>π × D</span></span> <span class="unit">rpm</span></p>
+        </div>
+        <div class="formula">
+          <p class="eyebrow">Waktu pemesinan</p>
+          <p class="eq">t = <span class="frac"><span>L</span><span>f × n</span></span> <span class="unit">menit</span></p>
+        </div>
+      </div>
+      <p class="muted small">D = diameter benda kerja (mm), L = panjang pembubutan (mm), f = feed (mm/rev), n = spindle speed (rpm).</p>
+
+      <div class="calc" id="kalkulator">
+        <h3>Kalkulator Spindle Speed &amp; Waktu Pemesinan</h3>
+        <div class="calc-grid">
+          <label>Bahan benda kerja<select id="calc-material"></select></label>
+          <label>Bahan pahat
+            <select id="calc-tool"><option value="hss">HSS</option><option value="carbide">Carbide</option></select>
+          </label>
+          <label><span>Cutting speed V<sub>c</sub> (m/min)</span><input type="number" id="calc-vc" min="1" step="1" inputmode="decimal"><small id="calc-range" class="muted"></small></label>
+          <label>Diameter D (mm)<input type="number" id="calc-d" value="40" min="1" step="0.5" inputmode="decimal"></label>
+          <label>Feed f (mm/rev)<input type="number" id="calc-f" value="0.15" min="0.01" step="0.01" inputmode="decimal"></label>
+          <label>Panjang L (mm)<input type="number" id="calc-l" value="60" min="1" step="1" inputmode="decimal"></label>
+        </div>
+        <div class="calc-out" id="calc-out"></div>
+        <p class="muted small">Nilai cutting speed adalah acuan umum. Gunakan tabel pada jobsheet atau rekomendasi pabrik pahat. Pada mesin konvensional, pilih rpm yang tersedia di tabel headstock yang terdekat dan <strong>lebih rendah</strong> dari hasil hitungan.</p>
+      </div>
+    </section>
+
+    <!-- ===================== JENIS OPERASI ===================== -->
+    <section class="wrap content" id="operasi">
+      <h2>Jenis Operasi Pembubutan</h2>
+      <div class="cards">
+        <article class="card"><h3>Facing</h3><p>Meratakan permukaan ujung benda kerja. Pahat bergerak melintang (cross slide) tegak lurus sumbu.</p></article>
+        <article class="card"><h3>Straight Turning</h3><p>Mengurangi diameter sepanjang benda kerja. Pahat bergerak memanjang (carriage) sejajar sumbu.</p></article>
+        <article class="card"><h3>Step / Shoulder Turning</h3><p>Membuat diameter bertingkat yang membentuk bahu (shoulder).</p></article>
+        <article class="card"><h3>Taper Turning</h3><p>Membuat bentuk tirus (konis) dengan memutar compound rest, menggeser tailstock (offset), atau memakai taper attachment.</p></article>
+        <article class="card"><h3>Chamfering</h3><p>Membuat sisi miring kecil pada tepi benda kerja untuk menghilangkan sisi tajam (burr).</p></article>
+        <article class="card"><h3>Grooving &amp; Parting Off</h3><p>Membuat alur dengan pahat alur, atau memotong benda kerja dengan parting tool.</p></article>
+        <article class="card"><h3>Drilling &amp; Reaming</h3><p>Membuat dan menghaluskan lubang di sumbu benda kerja. Bor dipasang pada tailstock, diawali dengan center drill.</p></article>
+        <article class="card"><h3>Boring</h3><p>Memperbesar dan meluruskan lubang yang sudah ada dengan boring bar.</p></article>
+        <article class="card"><h3>Threading</h3><p>Membuat ulir luar atau dalam. Carriage digerakkan lead screw melalui half nut.</p></article>
+        <article class="card"><h3>Knurling</h3><p>Membuat pola kartel (belah ketupat atau lurus) pada permukaan pegangan agar tidak licin.</p></article>
+      </div>
+    </section>
+
+    <!-- ===================== JENIS MESIN & PAHAT ===================== -->
+    <section class="wrap content two-col" id="jenis">
+      <div>
+        <h2>Jenis Mesin Bubut</h2>
+        <dl class="defs">
+          <dt>Engine Lathe / Center Lathe</dt><dd>Mesin bubut konvensional serbaguna, seperti model di atas. Paling banyak digunakan di bengkel dan pendidikan.</dd>
+          <dt>Bench Lathe</dt><dd>Mesin bubut kecil yang dipasang di atas meja kerja, untuk benda kerja kecil.</dd>
+          <dt>Toolroom Lathe</dt><dd>Mesin bubut berpresisi tinggi untuk membuat perkakas, cetakan, dan alat ukur.</dd>
+          <dt>Turret Lathe</dt><dd>Memiliki turret berisi beberapa pahat yang bergantian secara cepat, untuk produksi berulang.</dd>
+          <dt>CNC Lathe</dt><dd>Gerakan dikendalikan program komputer (G-code). Dibahas pada pertemuan CNC Turning.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Cutting Tool</h2>
+        <dl class="defs">
+          <dt>Bahan pahat</dt><dd><strong>HSS</strong> (High Speed Steel) tangguh dan mudah diasah, cocok untuk kecepatan rendah. <strong>Carbide</strong> lebih keras dan tahan panas, sehingga cutting speed bisa jauh lebih tinggi. Biasanya berbentuk insert yang diganti bila tumpul.</dd>
+          <dt>Rake angle</dt><dd>Sudut muka pahat yang memengaruhi aliran geram dan besar gaya potong.</dd>
+          <dt>Clearance angle</dt><dd>Sudut bebas agar sisi pahat tidak bergesekan dengan benda kerja.</dd>
+          <dt>Nose radius</dt><dd>Radius ujung pahat. Radius yang lebih besar menghasilkan permukaan lebih halus dan ujung lebih kuat.</dd>
+          <dt>Jenis pahat</dt><dd>Right-hand &amp; left-hand tool, facing tool, parting tool, threading tool, boring bar, knurling tool.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai APD: <strong>safety glasses</strong>, <strong>safety shoes</strong>, dan wearpack yang pas di badan.</li>
+            <li>Mengikat rambut panjang dan melepas jam tangan, cincin, serta gelang.</li>
+            <li>Memastikan benda kerja dan pahat terkunci kuat sebelum menyalakan mesin.</li>
+            <li>Mengetahui letak <strong>Emergency Stop</strong>.</li>
+            <li>Mematikan mesin sebelum mengukur, mengganti pahat, atau mengatur kecepatan.</li>
+            <li>Membersihkan geram dengan sikat atau <strong>chip hook</strong>.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Meninggalkan <strong>chuck key</strong> menempel di chuck.</li>
+            <li>Memakai sarung tangan di dekat bagian yang berputar.</li>
+            <li>Mengerem atau menyentuh chuck dan benda kerja yang berputar dengan tangan.</li>
+            <li>Membersihkan geram dengan tangan kosong atau ditiup.</li>
+            <li>Meninggalkan mesin dalam keadaan menyala.</li>
+            <li>Bersandar pada mesin atau bercanda saat mesin beroperasi.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH KERJA ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum (Job 1)</h2>
+      <ol class="steps">
+        <li><strong>Persiapan.</strong> Pelajari gambar kerja dan jobsheet, siapkan APD, alat ukur (vernier caliper), dan pahat.</li>
+        <li><strong>Cek mesin.</strong> Periksa pelumasan, kondisi tuas (posisi netral), dan kebersihan bed.</li>
+        <li><strong>Pasang benda kerja.</strong> Cekam pada chuck secukupnya. Overhang tidak terlalu panjang. Lepas chuck key.</li>
+        <li><strong>Pasang pahat.</strong> Setel ujung pahat setinggi center dengan overhang pendek, lalu kencangkan tool post.</li>
+        <li><strong>Atur parameter.</strong> Hitung dan pilih spindle speed, lalu atur feed pada gearbox.</li>
+        <li><strong>Facing.</strong> Ratakan ujung benda kerja sebagai bidang acuan.</li>
+        <li><strong>Turning.</strong> Lakukan roughing, lalu finishing hingga diameter sesuai gambar.</li>
+        <li><strong>Ukur.</strong> Matikan mesin, ukur dimensi, dan bandingkan dengan gambar kerja.</li>
+        <li><strong>Chamfer dan finishing.</strong> Hilangkan sisi tajam.</li>
+        <li><strong>Bersihkan.</strong> Matikan mesin, bersihkan geram, kembalikan alat, dan isi laporan praktikum.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Chips</dt><dd>Geram, yaitu serpihan bahan hasil penyayatan.</dd>
+        <dt>Chatter</dt><dd>Getaran saat pemotongan yang meninggalkan bekas bergelombang.</dd>
+        <dt>Coolant</dt><dd>Cairan pendingin dan pelumas pada proses pemesinan.</dd>
+        <dt>Center height</dt><dd>Ketinggian sumbu spindle, acuan untuk tinggi ujung pahat.</dd>
+        <dt>Overhang</dt><dd>Panjang bagian yang menjorok keluar dari pencekam.</dd>
+        <dt>Roughing</dt><dd>Pemakanan kasar untuk membuang bahan sebanyak-banyaknya.</dd>
+        <dt>Finishing</dt><dd>Pemakanan akhir untuk mencapai ukuran dan kehalusan.</dd>
+        <dt>Shoulder</dt><dd>Bahu, yaitu perubahan diameter bertingkat.</dd>
+        <dt>Morse taper</dt><dd>Standar ketirusan untuk memasang center dan mata bor.</dd>
+        <dt>Pitch</dt><dd>Jarak antar puncak ulir.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Proporsinya mendekati mesin asli, tetapi bukan replika mesin merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/mesin-bubut.js';
+    import { initMachinePage, initCalculator, initQuiz } from './assets/js/page-mesin.js';
+    initCalculator(data.cuttingSpeeds);
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>

@@ -1,1 +1,71 @@
-# teknologi-manufaktur
+# Teknologi Manufaktur: Web Pembelajaran 3D Interaktif
+
+Media pembelajaran mata kuliah **Teknologi Manufaktur (MS702)**, D3 Teknik Mesin.
+Mahasiswa dapat memutar model 3D mesin perkakas, mengklik komponennya, melihat
+animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
+
+## Status
+
+| Mesin | Status |
+|---|---|
+| Mesin Bubut (engine lathe) | ✅ Prototipe |
+| Mesin Frais vertikal & horizontal | Direncanakan |
+| Mesin Gergaji (band saw) | Direncanakan |
+
+## Struktur folder
+
+```
+site/                     <- folder yang diunggah ke hosting
+  index.html              beranda
+  mesin-bubut.html        halaman mesin bubut
+  assets/
+    css/style.css
+    js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
+    js/page-mesin.js      UI halaman: panel komponen, animasi, kuis, kalkulator
+    js/data/mesin-bubut.js   SEMUA TEKS materi mesin bubut (mudah diedit)
+    models/mesin_bubut.glb   model 3D hasil ekspor Blender
+    img/                  gambar thumbnail
+  vendor/three/           pustaka Three.js r170 (disertakan, tidak perlu internet/CDN)
+blender/
+  mesin_bubut.py          skrip pembuat model + animasi
+  mesin_bubut.blend       file Blender hasil skrip (bisa dibuka/diedit)
+```
+
+## Mengedit materi
+
+Semua teks (nama dan fungsi komponen, keterangan animasi, soal kuis, tabel cutting
+speed) ada di `site/assets/js/data/mesin-bubut.js`. Kunci pada `components` harus
+sama dengan nama objek di Blender.
+
+## Mengedit model 3D
+
+1. Buka `blender/mesin_bubut.blend` di Blender (versi 4.2 atau lebih baru).
+2. Setiap komponen adalah objek terpisah, misalnya `Headstock`, `Chuck`, atau `Cross_Slide`.
+   Jangan mengganti nama objek tanpa mengubah kunci di file data.
+3. Animasi disimpan sebagai **NLA track** (`Spindle_Rotation`, `Facing`, `Turning`,
+   `Tailstock_Quill`).
+4. Ekspor: *File → Export → glTF 2.0*, format **GLB**, centang *Animation*, mode
+   *NLA Tracks*. Simpan sebagai `site/assets/models/mesin_bubut.glb`.
+
+Model juga dapat dibuat ulang sepenuhnya dari skrip:
+
+```bash
+blender -b -P blender/mesin_bubut.py
+```
+
+## Menjalankan di komputer sendiri
+
+Halaman harus dibuka melalui web server, bukan dengan klik dua kali file HTML,
+karena browser memblokir pemuatan model dari `file://`.
+
+```bash
+cd site && python3 -m http.server 8000
+```
+
+Lalu buka <http://localhost:8000>.
+
+## Hosting
+
+Situs ini sepenuhnya statis (HTML, CSS, JS, GLB), tanpa server dan database.
+Unggah **isi folder `site/`** ke layanan hosting statis apa pun. Pastikan file
+`.glb` ikut terunggah.
