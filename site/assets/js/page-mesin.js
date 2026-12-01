@@ -59,6 +59,7 @@ export async function initMachinePage(data) {
     resetUi();
     try {
       await viewer.load(v.machine.model, Object.keys(comps));
+      if (v.machine.home) viewer.setHome(v.machine.home.focus, v.machine.home);
       $('#loader').hidden = true;
     } catch (err) {
       console.error(err);

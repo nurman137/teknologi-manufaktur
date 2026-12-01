@@ -6,6 +6,7 @@ export const machine = {
   title: 'Finishing & Pengukuran',
   subtitle: 'Finishing & Inspection',
   model: 'assets/models/alat_ukur.glb',
+  home: { focus: 'Surface_Plate', dir: [0.5, 0.75, 1], dist: 0.75 },
 };
 
 export const groups = [

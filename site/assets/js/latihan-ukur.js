@@ -149,7 +149,7 @@ export function initMicrometerPractice(root) {
     const PX = 26, X0 = 30, Y = 80, W = X0 + 25.5 * PX + 120;
     const X = (mm) => X0 + mm * PX;
     ui.fig.innerHTML = '';
-    const svg = el('svg', { viewBox: `0 0 ${W} 160`, width: '100%', class: 'practice-svg' }, ui.fig);
+    const svg = el('svg', { viewBox: `0 0 ${W} 175`, width: '100%', class: 'practice-svg' }, ui.fig);
     el('rect', { x: X0 - 20, y: Y - 34, width: X(v) - X0 + 20, height: 68, class: 'scale-main', rx: 4 }, svg);    // sleeve
     el('line', { x1: X0 - 20, x2: X(v), y1: Y, y2: Y, class: 'tick' }, svg);                                     // garis acuan
     for (let mm = 0; mm <= 25; mm++) {
@@ -174,7 +174,7 @@ export function initMicrometerPractice(root) {
     }
     if (highlight) el('line', { x1: X0 - 20, x2: tx, y1: Y, y2: Y, class: 'tick hit' }, svg);
     el('text', { x: X0 - 18, y: Y + 30, class: 'lbl small start' }, svg).textContent = 'sleeve';
-    el('text', { x: tx + 60, y: Y + 44, class: 'lbl small' }, svg).textContent = 'thimble';
+    el('text', { x: tx + 65, y: Y + 66, class: 'lbl small' }, svg).textContent = 'thimble';
   }
 
   function explain() {

@@ -218,6 +218,17 @@ export class MachineViewer {
     };
   }
 
+  /** Tampilan awal diarahkan ke komponen tertentu (mis. area kerja kecil di atas meja besar). */
+  setHome(key, { dir = [0.9, 0.85, 2.3], dist = null } = {}) {
+    const box = this.boundsOf(key);
+    if (box.isEmpty()) return;
+    const c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()).length();
+    const d = new THREE.Vector3(...dir).normalize().multiplyScalar(dist || size * 1.6);
+    this.home = { target: c.clone(), pos: c.clone().add(d) };
+    this.resetCamera(false);
+  }
+
   resetCamera(animate = true) {
     if (!this.home) return;
     if (animate) this._tweenTo(this.home.pos, this.home.target);

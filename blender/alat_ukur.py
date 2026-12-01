@@ -122,15 +122,17 @@ parent(thimble, micro)
 # Dial indicator dengan magnetic stand
 # ---------------------------------------------------------------------------
 TIPX = 0.115
+DZ = AXZ + R + 0.045             # pusat dial
 p = Part("Magnetic_Stand", m)
 p.box(0.20, 0.27, -0.05, 0.02, PLATE, PLATE + 0.05, m.BLACK)
 p.cyl((0.235, -0.015, PLATE + 0.05), (0.235, -0.015, PLATE + 0.055), 0.008, m.RED, seg=16)    # tombol magnet
 p.cyl((0.235, 0.0, PLATE + 0.05), (0.235, 0.0, PLATE + 0.22), 0.006, m.STEEL, seg=16)
-p.cyl((0.235, 0.0, PLATE + 0.20), (TIPX + 0.01, 0.0, PLATE + 0.15), 0.005, m.STEEL, seg=16)
+p.cyl((0.235, 0.0, PLATE + 0.20), (TIPX + 0.012, 0.0, DZ + 0.040), 0.005, m.STEEL, seg=16)
+p.sphere((TIPX + 0.012, 0.0, DZ + 0.040), 0.008, m.STEEL_DARK)                     # klem ke stem dial
+p.cyl((TIPX + 0.012, 0.0, DZ + 0.040), (TIPX, 0.0, DZ + 0.034), 0.004, m.STEEL, seg=12)
 p.sphere((0.235, 0.0, PLATE + 0.20), 0.012, m.STEEL_DARK)
 p.build()
 
-DZ = AXZ + R + 0.045             # pusat dial
 p = Part("Dial_Indicator", m)
 p.cyl((TIPX, 0.005, DZ), (TIPX, -0.012, DZ), 0.028, m.STEEL, seg=48)            # badan
 p.cyl((TIPX, -0.012, DZ), (TIPX, -0.013, DZ), 0.025, DIAL, seg=48)               # muka dial
