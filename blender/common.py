@@ -149,6 +149,31 @@ class Part:
             f.material_index = mi
             f.smooth = True
 
+    def tube(self, p0, p1, r_in, r_out, mat_out, mat_in, mat_cap, seg=40):
+        """Tabung berongga dari p0 ke p1 (dinding luar, dinding dalam, dua tutup cincin)."""
+        p0, p1 = Vector(p0), Vector(p1)
+        d = p1 - p0
+        M0 = Matrix.Translation(p0) @ rot_z_to(d)
+        L = d.length
+
+        def ring(z, r):
+            return [self.bm.verts.new(M0 @ Vector((r * math.cos(TAU * i / seg), r * math.sin(TAU * i / seg), z)))
+                    for i in range(seg)]
+        o0, o1, i0, i1 = ring(0, r_out), ring(L, r_out), ring(0, r_in), ring(L, r_in)
+        g = {"out": [], "in": [], "cap": []}
+        for k in range(seg):
+            n = (k + 1) % seg
+            g["out"].append(self.bm.faces.new((o0[k], o0[n], o1[n], o1[k])))
+            g["in"].append(self.bm.faces.new((i0[k], i1[k], i1[n], i0[n])))
+            g["cap"].append(self.bm.faces.new((o0[k], i0[k], i0[n], o0[n])))
+            g["cap"].append(self.bm.faces.new((o1[k], o1[n], i1[n], i1[k])))
+        bmesh.ops.recalc_face_normals(self.bm, faces=g["out"] + g["in"] + g["cap"])
+        for key, mat, smooth in (("out", mat_out, True), ("in", mat_in, True), ("cap", mat_cap, False)):
+            mi = self._mi(mat)
+            for f in g[key]:
+                f.material_index = mi
+                f.smooth = smooth
+
     def handwheel(self, c, axis, R, handle_len=0.05, spokes=3, rim_r=0.007):
         m = self.m
         c = Vector(c)

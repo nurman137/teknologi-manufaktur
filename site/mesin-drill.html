@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesin Drill · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, cara kerja, kecepatan potong, dan K3 mesin drill duduk dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Mesin Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Mesin Bubut</a>
+        <a href="mesin-frais.html">Mesin Frais</a>
+        <a href="mesin-drill.html" aria-current="page">Mesin Drill</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 3 · Job 2 · Pemesinan Konvensional</p>
+      <h1>Mesin Drill <span class="en">Drilling Machine</span></h1>
+      <p class="lead">Mesin drill membuat lubang silindris dengan <strong>mata bor yang berputar</strong> (cutting motion) sekaligus <strong>bergerak turun</strong> ke benda kerja (feed motion). Selain mengebor, mesin ini dipakai untuk countersinking, counterboring, reaming, dan tapping.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin drill duduk">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== PRINSIP ===================== -->
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Kerja</h2>
+      <div class="cards three">
+        <article class="card"><h3>Cutting Speed <span class="sym">V<sub>c</sub></span></h3><p>Kecepatan keliling sisi potong mata bor, dalam <strong>m/min</strong>. Ditentukan oleh bahan benda kerja dan bahan mata bor.</p></article>
+        <article class="card"><h3>Feed <span class="sym">f</span></h3><p>Jarak turun mata bor setiap satu putaran, dalam <strong>mm/putaran</strong>. Pada mesin manual, feed diatur melalui tekanan tangan pada feed handle.</p></article>
+        <article class="card"><h3>Putaran <span class="sym">n</span></h3><p>n = 1000 × V<sub>c</sub> / (π × D). Mata bor kecil memerlukan putaran tinggi, sedangkan mata bor besar memerlukan putaran rendah.</p></article>
+      </div>
+      <div class="calc" id="kalkulator">
+        <h3>Kalkulator Putaran &amp; Waktu Pengeboran</h3>
+        <div class="calc-grid">
+          <label>Bahan benda kerja<select id="calc-material"></select></label>
+          <label>Bahan mata bor
+            <select id="calc-tool"><option value="hss">HSS</option><option value="carbide">Carbide</option></select>
+          </label>
+          <label><span>Cutting speed V<sub>c</sub> (m/min)</span><input type="number" id="calc-vc" min="1" step="1" inputmode="decimal"><small id="calc-range" class="muted"></small></label>
+          <label>Diameter mata bor D (mm)<input type="number" id="calc-d" value="10" min="1" step="0.5" inputmode="decimal"></label>
+          <label>Feed f (mm/rev)<input type="number" id="calc-f" value="0.15" min="0.01" step="0.01" inputmode="decimal"></label>
+          <label>Kedalaman lubang L (mm)<input type="number" id="calc-l" value="25" min="1" step="1" inputmode="decimal"></label>
+        </div>
+        <div class="calc-out" id="calc-out"></div>
+        <p class="muted small">Nilai cutting speed adalah acuan umum. Gunakan tabel pada jobsheet atau mesin. Pilih kecepatan puli yang tersedia yang terdekat dan <strong>lebih rendah</strong> dari hasil hitungan. Feed mata bor HSS umumnya 0,05–0,3 mm/putaran, makin besar untuk mata bor yang lebih besar. Untuk waktu pengeboran, tambahkan ±0,3 × D pada L sebagai panjang ujung mata bor.</p>
+      </div>
+    </section>
+
+    <!-- ===================== OPERASI ===================== -->
+    <section class="wrap content" id="operasi">
+      <h2>Jenis Pekerjaan pada Mesin Drill</h2>
+      <div class="cards">
+        <article class="card"><h3>Center Drilling</h3><p>Membuat lubang senter kecil sebagai panduan awal mata bor.</p></article>
+        <article class="card"><h3>Drilling</h3><p>Membuat lubang tembus (through hole) atau tidak tembus (blind hole) dengan twist drill.</p></article>
+        <article class="card"><h3>Reaming</h3><p>Menghaluskan dan memperbaiki ukuran lubang hasil bor dengan reamer, hingga toleransi ketat (mis. H7).</p></article>
+        <article class="card"><h3>Countersinking</h3><p>Membuat dudukan kerucut (90°) untuk kepala baut atau sekrup benam.</p></article>
+        <article class="card"><h3>Counterboring</h3><p>Memperbesar ujung lubang secara silindris untuk kepala baut L (socket head).</p></article>
+        <article class="card"><h3>Tapping</h3><p>Membuat ulir dalam dengan tap. Diameter lubang awal = diameter nominal − pitch (mis. M10 × 1,5 dibor Ø8,5).</p></article>
+      </div>
+    </section>
+
+    <section class="wrap content two-col" id="jenis">
+      <div>
+        <h2>Jenis Mesin Drill</h2>
+        <dl class="defs">
+          <dt>Hand Drill (bor tangan listrik)</dt><dd>Portabel, untuk pekerjaan ringan dan di lapangan.</dd>
+          <dt>Bench Drill (bor meja)</dt><dd>Mesin kecil yang dipasang di atas meja kerja.</dd>
+          <dt>Pillar / Pedestal Drill (bor duduk)</dt><dd>Seperti model di atas, berdiri di lantai dengan kolom panjang.</dd>
+          <dt>Radial Drill</dt><dd>Head bergerak pada lengan yang dapat berputar, untuk benda kerja besar dan berat.</dd>
+          <dt>Magnetic Drill</dt><dd>Melekat dengan magnet pada konstruksi baja, untuk pengeboran di lapangan.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Bagian Mata Bor</h2>
+        <dl class="defs">
+          <dt>Shank (tangkai)</dt><dd>Tangkai lurus dijepit di drill chuck. Tangkai tirus (Morse taper) langsung dipasang di spindle.</dd>
+          <dt>Flute (alur)</dt><dd>Alur heliks tempat keluarnya geram dan masuknya cairan pendingin.</dd>
+          <dt>Lip (sisi potong)</dt><dd>Dua sisi potong yang harus sama panjang dan sama sudutnya agar lubang tidak membesar.</dd>
+          <dt>Point angle</dt><dd>Sudut ujung, standar 118°.</dd>
+          <dt>Chisel edge</dt><dd>Sisi pahat di pusat ujung mata bor. Bagian ini tidak memotong dengan baik, karena itu lubang besar memerlukan pilot hole.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai <strong>safety glasses</strong>, <strong>safety shoes</strong>, dan wearpack yang pas di badan. Rambut panjang diikat.</li>
+            <li>Menjepit benda kerja dengan ragum atau klem.</li>
+            <li>Melepas chuck key segera setelah mengencangkan chuck.</li>
+            <li>Mengunci meja dan memastikan mata bor terpasang lurus dan kuat.</li>
+            <li>Mematikan mesin sebelum mengganti mata bor atau memindah belt.</li>
+            <li>Membersihkan geram dengan kuas setelah spindle berhenti.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Memegang benda kerja dengan tangan saat mengebor.</li>
+            <li>Memakai sarung tangan di dekat mata bor yang berputar.</li>
+            <li>Meninggalkan chuck key di chuck.</li>
+            <li>Menghentikan chuck yang berputar dengan tangan.</li>
+            <li>Membersihkan geram dengan tangan atau ditiup.</li>
+            <li>Mengebor dengan tutup belt terbuka.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH KERJA ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum</h2>
+      <ol class="steps">
+        <li><strong>Persiapan.</strong> Pelajari gambar kerja, tandai pusat lubang dengan penggores dan penitik.</li>
+        <li><strong>Pilih mata bor</strong> dan periksa ketajaman serta kelurusannya.</li>
+        <li><strong>Atur putaran.</strong> Hitung rpm, lalu pindahkan belt ke posisi yang sesuai saat mesin mati.</li>
+        <li><strong>Pasang benda kerja</strong> di ragum dengan parallel bar, lalu atur tinggi meja dan kunci.</li>
+        <li><strong>Pasang center drill</strong> atau mata bor kecil, kencangkan chuck, dan lepas chuck key.</li>
+        <li><strong>Posisikan</strong> ujung mata bor tepat di titik penitik.</li>
+        <li><strong>Bor</strong> dengan tekanan stabil dan cairan pendingin. Angkat sesekali untuk membuang geram (peck drilling).</li>
+        <li><strong>Perbesar bertahap</strong> sampai diameter akhir bila lubangnya besar.</li>
+        <li><strong>Periksa</strong> diameter dan posisi lubang, lalu hilangkan bram dengan countersink.</li>
+        <li><strong>Bersihkan</strong> mesin dan kembalikan peralatan.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Blind hole</dt><dd>Lubang tidak tembus.</dd>
+        <dt>Through hole</dt><dd>Lubang tembus.</dd>
+        <dt>Pilot hole</dt><dd>Lubang awal berdiameter kecil.</dd>
+        <dt>Peck drilling</dt><dd>Mengebor sambil sesekali mengangkat mata bor untuk membuang geram.</dd>
+        <dt>Morse taper</dt><dd>Standar ketirusan tangkai mata bor dan lubang spindle.</dd>
+        <dt>Reamer</dt><dd>Alat untuk menghaluskan dan memperbaiki ukuran lubang.</dd>
+        <dt>Countersink</dt><dd>Dudukan kerucut di ujung lubang.</dd>
+        <dt>Counterbore</dt><dd>Dudukan silindris di ujung lubang.</dd>
+        <dt>Tap</dt><dd>Alat untuk membuat ulir dalam.</dd>
+        <dt>Chisel edge</dt><dd>Sisi pahat di pusat ujung mata bor.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Model ini bukan replika produk merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/mesin-drill.js';
+    import { initMachinePage, initCalculator, initQuiz } from './assets/js/page-mesin.js';
+    initCalculator(data.cuttingSpeeds);
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>
