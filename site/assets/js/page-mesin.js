@@ -155,6 +155,7 @@ export async function initMachinePage(data) {
     currentSteps = op.steps;
     stepPrefix = prefix;
     setActive(name);
+    if (op.fresh) viewer.clearRemoved();
     if (!op.noSpindle && !viewer.spindleRunning) viewer.startSpindle();
     if (op.focus) viewer.focus(op.focus, { dir: op.view, dist: op.dist });
     const result = await viewer.playOperation(name);
@@ -169,7 +170,7 @@ export async function initMachinePage(data) {
     setActive('sequence');
     currentSteps = null;
     setCaption(seq.start);
-    viewer.startSpindle();
+    if (seq.spindleFirst !== false) viewer.startSpindle();
     if (seq.focus) viewer.focus(seq.focus, { dir: seq.view, dist: seq.dist });
     await wait(1500);
     for (const step of seq.ops) {

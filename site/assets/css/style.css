@@ -274,3 +274,11 @@ a.machine-card:hover { transform: translateY(-2px); border-color: var(--accent);
   .variant-switch button { padding: 8px 10px; }
   .variant-switch button span { font-size: .75rem; }
 }
+
+/* ---------- status hasil kalkulator ---------- */
+.result.good { background: var(--good-soft); }
+.result.warn { background: var(--warn-soft); }
+.result.bad { background: var(--bad-soft); }
+.result.good strong { color: var(--good); }
+.result.warn strong { color: var(--warn); }
+.result.bad strong { color: var(--bad); }

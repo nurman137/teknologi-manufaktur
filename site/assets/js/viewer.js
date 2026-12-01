@@ -249,23 +249,38 @@ export class MachineViewer {
     return !!a && a.isRunning() && a.getEffectiveTimeScale() > 0.01;
   }
 
+  // Semua klip berawalan "Spindle_Rotation" (mis. roda + gigi pita gergaji) diputar bersama.
+  _spindleActions() {
+    return Object.keys(this.clips || {}).filter((n) => n.startsWith('Spindle_Rotation')).map((n) => this._action(n));
+  }
+
   startSpindle() {
-    const a = this._action('Spindle_Rotation');
-    if (!a) return;
-    const wasRunning = a.isRunning();
-    a.setLoop(THREE.LoopRepeat, Infinity);
-    a.enabled = true;
-    a.paused = false;
-    a.play();
-    a.stopWarping();
-    a.warp(wasRunning ? Math.max(a.getEffectiveTimeScale(), 0.001) : 0.001, 1, 0.6);
+    for (const a of this._spindleActions()) {
+      const wasRunning = a.isRunning();
+      a.setLoop(THREE.LoopRepeat, Infinity);
+      a.enabled = true;
+      a.paused = false;
+      a.play();
+      a.stopWarping();
+      a.warp(wasRunning ? Math.max(a.getEffectiveTimeScale(), 0.001) : 0.001, 1, 0.6);
+    }
   }
 
   stopSpindle() {
-    const a = this._action('Spindle_Rotation');
-    if (!a || !a.isRunning()) return;
-    a.stopWarping();
-    a.halt(0.8);
+    for (const a of this._spindleActions()) {
+      if (!a.isRunning()) continue;
+      a.stopWarping();
+      a.halt(0.8);
+    }
+  }
+
+  /** Mulai dengan bahan baru: lapisan yang sudah terbuang ditampilkan lagi. */
+  clearRemoved() {
+    for (const n of this.removed) {
+      const b = this.bind.get(n);
+      if (b) n.scale.copy(b.s);
+    }
+    this.removed.clear();
   }
 
   _applyRemoved() {
