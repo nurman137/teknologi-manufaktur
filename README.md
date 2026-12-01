@@ -11,6 +11,10 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 | Mesin Bubut (engine lathe) | ✅ Prototipe |
 | Mesin Frais vertikal & horizontal | ✅ Prototipe |
 | Mesin Gergaji (horizontal band saw) | ✅ Prototipe |
+| Kerja Bangku (bench work) | ✅ Prototipe |
+| Mesin Drill duduk | ✅ Prototipe |
+| Mesin Gerinda datar & duduk | ✅ Prototipe |
+| CNC Milling, CNC Turning, 3D Printing, Laser Cutting, Injection Molding, Wire Cut, EDM | Direncanakan |
 
 ## Struktur folder
 
@@ -20,13 +24,16 @@ site/                     <- folder yang diunggah ke hosting
   mesin-bubut.html        halaman mesin bubut
   mesin-frais.html        halaman mesin frais (pilihan vertikal / horizontal)
   mesin-gergaji.html      halaman mesin gergaji pita (band saw)
+  kerja-bangku.html       halaman kerja bangku (perkakas tangan)
+  mesin-drill.html        halaman mesin drill duduk
+  mesin-gerinda.html      halaman mesin gerinda (pilihan datar / duduk)
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
     js/page-mesin.js      UI halaman: panel komponen, animasi, kuis, kalkulator
     js/data/mesin-bubut.js   SEMUA TEKS materi mesin bubut (mudah diedit)
     js/data/mesin-frais.js   SEMUA TEKS materi mesin frais (kedua tipe)
-    js/data/band-saw.js      SEMUA TEKS materi mesin gergaji pita
+    js/data/*.js          SEMUA TEKS materi, satu file per halaman (mudah diedit)
     models/*.glb          model 3D hasil ekspor Blender
     img/                  gambar thumbnail
   vendor/three/           pustaka Three.js r170 (disertakan, tidak perlu internet/CDN)
@@ -35,6 +42,9 @@ blender/
   frais_vertikal.py       skrip mesin frais vertikal
   frais_horizontal.py     skrip mesin frais horizontal
   band_saw.py             skrip mesin gergaji pita
+  kerja_bangku.py         skrip meja kerja, ragum, dan perkakas tangan
+  mesin_drill.py          skrip mesin drill duduk
+  gerinda_datar.py, gerinda_duduk.py   skrip mesin gerinda
   common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
   *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
@@ -55,6 +65,10 @@ sama dengan nama objek di Blender.
    - Frais vertikal: `Spindle_Rotation`, `Axis_XYZ`, `Quill_Feed`, `Slot_Milling`
    - Frais horizontal: `Spindle_Rotation`, `Axis_XYZ`, `Slab_Milling`
    - Band saw: `Spindle_Rotation` + `Spindle_Rotation_Teeth` (roda & gigi pita), `Stock_Setup`, `Cutting`
+   - Kerja bangku: `Vise_Clamp`, `Marking`, `Sawing`, `Filing`, `Punching`
+   - Mesin drill: `Spindle_Rotation`, `Drilling`, `Table_Height`
+   - Gerinda datar: `Spindle_Rotation`, `Chuck_On`, `Surface_Grinding`
+   - Gerinda duduk: `Spindle_Rotation`, `Tool_Sharpening`
 
    Semua klip yang namanya diawali `Spindle_Rotation` diputar bersama sebagai gerak
    utama mesin (spindle / pita). Frame 0 setiap klip harus sama dengan posisi diam
@@ -79,6 +93,13 @@ blender -b -P blender/frais_horizontal.py
 ```bash
 blender -b -P blender/band_saw.py
 ```
+
+Skrip lain dijalankan dengan cara yang sama (`kerja_bangku.py`, `mesin_drill.py`,
+`gerinda_datar.py`, `gerinda_duduk.py`).
+
+Hasil akhir sebuah animasi (bahan terbuang, garis gores, potongan jatuh, dll.) tetap
+terlihat sampai benda kerja baru dipasang (animasi bertanda `fresh` di file data)
+atau tombol Reset ditekan.
 
 ## Menjalankan di komputer sendiri
 

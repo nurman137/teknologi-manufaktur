@@ -91,7 +91,7 @@ for s in (-1, 1):
     outer = cx + s * (WW / 2 + 0.015)
     # sisi dalam (penutup menyeluruh) dan tudung melingkar (terbuka di depan-bawah)
     p.cyl((inner, 0, AXZ), (inner - s * 0.006, 0, AXZ), WR + 0.02, m.PAINT_DARK, seg=48)
-    p.cyl((outer, 0, AXZ), (outer + s * 0.006, 0, AXZ), WR + 0.02, m.PAINT_DARK, seg=48)
+    p.cyl((outer, 0, AXZ), (outer + s * 0.006, 0, AXZ), WR + 0.02, SHIELD, seg=48)   # tutup luar (dibuat transparan)
     N = 30
     for k in range(N):
         a0 = math.radians(-60) + k * math.radians(270) / N        # dari depan-atas memutar ke belakang

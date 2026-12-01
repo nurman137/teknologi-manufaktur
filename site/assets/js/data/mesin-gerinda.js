@@ -115,7 +115,7 @@ const duduk = {
     Spindle: { name: 'Spindle & Flange', alias: 'Poros & flens', desc: 'Poros motor tempat roda dijepit di antara dua flens. Ulir di sisi kiri berarah kiri agar mur tidak kendur saat berputar.' },
     Coarse_Wheel: { name: 'Coarse Wheel', alias: 'Roda kasar', desc: 'Roda dengan butiran kasar (mis. grit 36) untuk membuang bahan dengan cepat, misalnya membentuk pahat atau menghilangkan bram besar.' },
     Fine_Wheel: { name: 'Fine Wheel', alias: 'Roda halus', desc: 'Roda dengan butiran halus (mis. grit 60–80) untuk penyelesaian dan penajaman akhir pahat atau mata bor.' },
-    Wheel_Guards: { name: 'Wheel Guards', alias: 'Pelindung roda', desc: 'Penutup roda yang menahan pecahan bila roda pecah. Hanya bagian depan-atas roda yang terbuka.', tip: 'Jangan menggerinda di sisi samping roda lurus (straight wheel). Sisi roda tidak dirancang menahan beban samping.' },
+    Wheel_Guards: { name: 'Wheel Guards', alias: 'Pelindung roda', desc: 'Penutup roda yang menahan pecahan bila roda pecah. Hanya bagian depan-atas roda yang terbuka. Pada model ini tutup sisi luar dibuat transparan agar roda terlihat.', tip: 'Jangan menggerinda di sisi samping roda lurus (straight wheel). Sisi roda tidak dirancang menahan beban samping.' },
     Tool_Rests: {
       name: 'Tool Rests',
       alias: 'Penyangga benda kerja',
@@ -134,8 +134,8 @@ const duduk = {
     Tool_Sharpening: {
       label: 'Mengasah Pahat',
       focus: 'Fine_Wheel',
-      view: [0.7, 0.4, 1],
-      dist: 0.55,
+      view: [0.3, 0.35, 1],
+      dist: 0.5,
       steps: [
         { t: 0, text: 'Pahat HSS ditumpu di atas tool rest roda halus.' },
         { t: 1.3, text: 'Pahat ditekan ringan ke permukaan roda dan digeser kiri-kanan agar roda aus merata. Sudut pahat dijaga tetap.' },
@@ -147,8 +147,8 @@ const duduk = {
     label: 'Simulasi Lengkap',
     start: 'Langkah 1/2 · Mesin dinyalakan. Tunggu sampai putaran roda stabil, dan jangan berdiri tepat di depan roda saat start.',
     focus: 'Fine_Wheel',
-    view: [0.7, 0.4, 1],
-    dist: 0.55,
+    view: [0.3, 0.35, 1],
+    dist: 0.5,
     ops: [{ op: 'Tool_Sharpening', prefix: 'Langkah 2/2 · ' }],
     end: 'Selesai. Mesin dimatikan. Jangan menghentikan roda dengan menekan benda kerja.',
   },
