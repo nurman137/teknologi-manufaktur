@@ -215,6 +215,8 @@ an.offset(handle, "rotation_euler", 0, [(f, -dz / PINION) for f, dz in quill_key
 an.offset(dstop, "location", 2, quill_keys)
 f_through = f_touch + (f_end - f_touch) * (WZ1 - WZ0) / (TRAVEL - touch)
 an.keys(plug, "scale", 2, [(0, 1.0), (f_touch, 1.0), (f_through, 0.001)])
+for i in (0, 1):  # setelah tembus, sisa tipis di dasar lubang ikut hilang
+    an.keys(plug, "scale", i, [(0, 1.0), (f_through - 1, 1.0), (f_through, 0.001)])
 an.push("Drilling", [quill, handle, dstop, plug])
 
 # 3) Mengatur tinggi meja dengan engkol (rack & pinion)
