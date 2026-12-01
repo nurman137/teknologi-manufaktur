@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kerja Bangku · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar perkakas tangan, teknik menggores, menggergaji, mengikir, dan menitik pada kerja bangku dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Mesin Gergaji</a>
+        <a href="kerja-bangku.html" aria-current="page">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Mesin Bubut</a>
+        <a href="mesin-frais.html">Mesin Frais</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 2 · Job 1 · Kerja Bangku</p>
+      <h1>Kerja Bangku <span class="en">Bench Work</span></h1>
+      <p class="lead">Kerja bangku adalah pekerjaan membentuk dan merakit benda kerja dengan <strong>perkakas tangan</strong> di meja kerja: menandai, menggergaji, mengikir, menitik, dan mengukur. Keterampilan ini menjadi dasar semua pekerjaan pemesinan.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D meja kerja dan perkakas tangan">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== ALAT ===================== -->
+    <section class="wrap content" id="alat">
+      <h2>Kelompok Perkakas Kerja Bangku</h2>
+      <div class="cards">
+        <article class="card"><h3>Alat Ukur</h3><p>Steel rule (mistar baja), vernier caliper (jangka sorong), micrometer, height gauge, dan feeler gauge.</p></article>
+        <article class="card"><h3>Alat Gores &amp; Tanda</h3><p>Scriber (penggores), center punch (penitik), divider (jangka tusuk), layout dye, surface plate, dan V-block.</p></article>
+        <article class="card"><h3>Alat Periksa</h3><p>Try square (penyiku), bevel protractor (busur derajat), dan straight edge (mistar perata).</p></article>
+        <article class="card"><h3>Alat Potong</h3><p>Hacksaw (gergaji tangan), kikir, pahat tangan (chisel), tap dan snei untuk ulir, serta reamer.</p></article>
+        <article class="card"><h3>Alat Pukul</h3><p>Ball peen hammer (palu konde), soft hammer (palu karet atau plastik).</p></article>
+        <article class="card"><h3>Alat Penjepit</h3><p>Bench vise (ragum), C-clamp, dan tang.</p></article>
+      </div>
+    </section>
+
+    <!-- ===================== TEKNIK ===================== -->
+    <section class="wrap content two-col" id="teknik">
+      <div>
+        <h2>Teknik Menggergaji</h2>
+        <dl class="defs">
+          <dt>Pemasangan daun</dt><dd>Gigi menghadap ke depan dan daun ditegangkan dengan mur kupu-kupu. Daun yang kendur mudah patah dan potongan menjadi miring.</dd>
+          <dt>Pemilihan gigi</dt><dd>Minimal 3 gigi bersinggungan dengan bahan. Sebagai acuan: 14–18 TPI untuk bahan lunak dan tebal, 24 TPI untuk baja umum, 32 TPI untuk pelat dan pipa tipis.</dd>
+          <dt>Memulai potongan</dt><dd>Letakkan gergaji di sisi bahan sisa, tepat di samping garis gores. Bantu dengan ibu jari atau kikir kecil untuk membuat alur awal.</dd>
+          <dt>Gerakan</dt><dd>Gunakan seluruh panjang daun, sekitar 40–60 langkah per menit. Tekan saat mendorong dan tarik tanpa tekanan.</dd>
+          <dt>Akhir potongan</dt><dd>Kurangi tekanan dan tahan bahan sisa agar tidak jatuh atau mematahkan daun.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Teknik Mengikir</h2>
+        <dl class="defs">
+          <dt>Jenis menurut bentuk</dt><dd>Flat (pelat), hand, half round (setengah bulat), round (bulat), square (persegi), triangular (segitiga), dan knife (pisau).</dd>
+          <dt>Jenis menurut gigi</dt><dd>Dari kasar ke halus: rough, bastard, second cut, smooth, dead smooth. Gigi juga dapat berupa single cut atau double cut.</dd>
+          <dt>Sikap kerja</dt><dd>Berdiri menyamping ±45° terhadap ragum. Tangan kanan memegang gagang, tangan kiri menekan ujung kikir. Ragum kira-kira setinggi siku.</dd>
+          <dt>Cara mengikir</dt><dd><strong>Cross filing</strong> (menyilang) untuk membuang bahan dengan cepat. <strong>Draw filing</strong> (kikir didorong menyamping) untuk menghaluskan.</dd>
+          <dt>Perawatan</dt><dd>Bersihkan gigi kikir dengan file card (sikat kawat kikir). Jangan menumpuk kikir dengan perkakas lain.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap content" id="penandaan">
+      <h2>Menandai (Marking Out)</h2>
+      <ol class="steps">
+        <li><strong>Bersihkan</strong> permukaan dari minyak dan karat, lalu ratakan sisi acuan.</li>
+        <li><strong>Lapisi</strong> permukaan dengan layout dye (tinta penanda) dan tunggu sampai kering.</li>
+        <li><strong>Tentukan sisi acuan</strong> (datum), yaitu dua sisi yang lurus dan saling siku.</li>
+        <li><strong>Gores garis</strong> dengan scriber yang dituntun mistar baja, penyiku, atau height gauge di atas surface plate.</li>
+        <li><strong>Titik pusat lubang</strong> pada perpotongan garis dengan center punch: pukulan ringan dulu, periksa, lalu pukul lebih mantap.</li>
+        <li><strong>Periksa ulang</strong> semua ukuran terhadap gambar kerja sebelum mulai memotong.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai <strong>safety glasses</strong>, <strong>safety shoes</strong>, dan wearpack.</li>
+            <li>Memakai kikir yang bergagang dan memeriksa kepala palu terpasang kuat.</li>
+            <li>Menjepit benda kerja dengan kuat dan rendah di ragum.</li>
+            <li>Menghilangkan bram (burr) dan sisi tajam hasil potong dengan kikir.</li>
+            <li>Membersihkan serbuk logam dengan sikat.</li>
+            <li>Mengembalikan perkakas ke tempatnya setelah dipakai.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Meniup serbuk logam atau membersihkannya dengan tangan.</li>
+            <li>Memakai kikir tanpa gagang.</li>
+            <li>Menggunakan perkakas di luar fungsinya (mis. kikir sebagai pengungkit, obeng sebagai pahat).</li>
+            <li>Memukul tangkai ragum atau memperpanjangnya dengan pipa.</li>
+            <li>Menyimpan penggores atau alat runcing di saku.</li>
+            <li>Bercanda dengan perkakas tajam atau palu.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH KERJA ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum</h2>
+      <ol class="steps">
+        <li><strong>Persiapan.</strong> Pelajari gambar kerja dan jobsheet, siapkan APD, bahan, dan perkakas.</li>
+        <li><strong>Periksa bahan.</strong> Ukur bahan awal dan pastikan ada kelebihan untuk pengikiran.</li>
+        <li><strong>Ratakan sisi acuan.</strong> Kikir dua sisi acuan sampai lurus dan siku.</li>
+        <li><strong>Tandai.</strong> Lapisi dengan layout dye, gores garis-garis kerja, dan titik pusat lubang.</li>
+        <li><strong>Potong.</strong> Gergaji di sisi bahan sisa dengan kelebihan ±0,5–1 mm dari garis.</li>
+        <li><strong>Kikir.</strong> Kikir kasar mendekati garis, lalu kikir halus sampai garis gores.</li>
+        <li><strong>Ukur dan periksa.</strong> Periksa dimensi, kerataan, dan kesikuan.</li>
+        <li><strong>Finishing.</strong> Hilangkan bram dan bersihkan benda kerja.</li>
+        <li><strong>Bersihkan.</strong> Bersihkan meja, rawat perkakas, dan isi laporan praktikum.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Burr</dt><dd>Bram, yaitu sisi tajam atau serpihan di tepi hasil potong.</dd>
+        <dt>Datum</dt><dd>Sisi atau bidang acuan untuk pengukuran dan penandaan.</dd>
+        <dt>Layout dye</dt><dd>Tinta penanda agar garis gores terlihat jelas.</dd>
+        <dt>Soft jaw</dt><dd>Pelapis rahang dari bahan lunak untuk melindungi permukaan benda kerja.</dd>
+        <dt>TPI</dt><dd>Teeth per inch, jumlah gigi per inci pada daun gergaji.</dd>
+        <dt>Tang (kikir)</dt><dd>Ujung runcing kikir yang dimasukkan ke gagang.</dd>
+        <dt>File card</dt><dd>Sikat kawat untuk membersihkan gigi kikir.</dd>
+        <dt>Cross filing</dt><dd>Mengikir dengan arah menyilang untuk membuang bahan.</dd>
+        <dt>Draw filing</dt><dd>Mengikir dengan kikir didorong menyamping untuk menghaluskan.</dd>
+        <dt>Marking out</dt><dd>Menandai garis dan titik kerja pada benda kerja.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Model ini bukan replika produk merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/kerja-bangku.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>

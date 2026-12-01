@@ -7,7 +7,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const SELECT_COLOR = new THREE.Color(0x2f7dff);
 const HOVER_COLOR = new THREE.Color(0x5fa8ff);
 const QUIZ_COLOR = new THREE.Color(0xff8a00);
-const HIDDEN_SCALE = 0.001;
 
 export class MachineViewer {
   constructor(container, { componentKeys = [], onSelect, onHover, onProgress } = {}) {
@@ -17,7 +16,7 @@ export class MachineViewer {
     this.onHover = onHover;
     this.onProgress = onProgress;
     this.meshesByKey = new Map();
-    this.removed = new Set();
+    this.removed = new Map();
     this.selected = null;
     this.hovered = null;
     this.marked = null;
@@ -109,11 +108,11 @@ export class MachineViewer {
     this.mixer = new THREE.AnimationMixer(this.root);
     this.clips = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
     this.mixer.addEventListener('finished', (e) => {
-      // Lapisan bahan yang sudah "terbuang" di akhir klip tetap disembunyikan.
+      // Hasil akhir klip (bahan terbuang, garis gores, potongan jatuh, dst.) dipertahankan
+      // sampai benda kerja baru dipasang atau scene di-reset.
       for (const t of e.action.getClip().tracks) {
-        if (!t.name.endsWith('.scale')) continue;
-        const n = this.nodes[t.name.slice(0, -'.scale'.length)];
-        if (n && Math.min(n.scale.x, n.scale.y, n.scale.z) < 0.01) this.removed.add(n);
+        const n = this.nodes[t.name.slice(0, t.name.lastIndexOf('.'))];
+        if (n) this.removed.set(n, { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() });
       }
       if (e.action === this.opAction && this._opResolve) {
         const r = this._opResolve;
@@ -137,7 +136,7 @@ export class MachineViewer {
     });
     this.root = null;
     this.meshesByKey = new Map();
-    this.removed = new Set();
+    this.removed = new Map();
     this.selected = this.hovered = this.marked = null;
     this.opAction = null;
     this.opName = null;
@@ -274,17 +273,17 @@ export class MachineViewer {
     }
   }
 
-  /** Mulai dengan bahan baru: lapisan yang sudah terbuang ditampilkan lagi. */
+  /** Mulai dengan benda kerja baru: semua hasil klip sebelumnya dihapus. */
   clearRemoved() {
-    for (const n of this.removed) {
+    for (const n of this.removed.keys()) {
       const b = this.bind.get(n);
-      if (b) n.scale.copy(b.s);
+      if (b) { n.position.copy(b.p); n.quaternion.copy(b.q); n.scale.copy(b.s); }
     }
     this.removed.clear();
   }
 
   _applyRemoved() {
-    for (const n of this.removed) n.scale.setScalar(HIDDEN_SCALE);
+    for (const [n, t] of this.removed) { n.position.copy(t.p); n.quaternion.copy(t.q); n.scale.copy(t.s); }
   }
 
   playOperation(name) {
