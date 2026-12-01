@@ -291,3 +291,39 @@ a.machine-card:hover { transform: translateY(-2px); border-color: var(--accent);
 .gcode li.done code { color: #6b7886; }
 .gcode li.on { background: #1f6feb33; color: #d6e6ff; }
 .gcode li.on code { color: #7fb4ff; font-weight: 700; }
+
+/* ---------- latihan membaca alat ukur ---------- */
+.practice-grid { display: grid; gap: 16px; }
+.practice { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.practice-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.practice-head h3 { margin: 0; }
+.practice-opts label { font-size: .88rem; display: flex; gap: 8px; align-items: center; }
+.practice-opts select, .practice-form input { font: inherit; font-size: .95rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.practice-figure { overflow-x: auto; background: var(--surface-2); border-radius: 10px; padding: 8px; }
+.practice-svg { display: block; min-width: 560px; height: auto; }
+.practice-svg .scale-main { fill: #cfd6dd; }
+.practice-svg .scale-vernier { fill: #e8ecef; stroke: #9aa5b1; }
+.practice-svg .tick { stroke: #1b232c; stroke-width: 1.4; }
+.practice-svg .tick.hit { stroke: #d62828; stroke-width: 3; }
+.practice-svg .lbl { font: 600 13px var(--font); fill: #1b232c; text-anchor: middle; }
+.practice-svg .lbl.small { font-size: 11px; font-weight: 500; fill: #5b6672; }
+.practice-svg .lbl.start { text-anchor: start; }
+.practice-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 12px; }
+.practice-form label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; }
+.practice-form input { width: 150px; }
+.practice-feedback { margin: 10px 0 0; font-size: .94rem; padding: 0; }
+.practice-feedback.ok { background: var(--good-soft); padding: 8px 12px; border-radius: 8px; }
+.practice-feedback.no { background: var(--bad-soft); padding: 8px 12px; border-radius: 8px; }
+.practice-score { margin: 6px 0 0; }
+@media (min-width: 1100px) { .practice-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- navigasi satu baris yang bisa digeser ---------- */
+.site-header .wrap { flex-wrap: nowrap; }
+.site-header nav { flex-wrap: nowrap; overflow-x: auto; min-width: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.site-header nav::-webkit-scrollbar { display: none; }
+.site-header nav a { white-space: nowrap; flex: none; }
+.brand { flex: none; }
+@media (max-width: 760px) {
+  .site-header .wrap { flex-wrap: wrap; gap: 4px; }
+  .site-header nav { width: 100%; padding-bottom: 4px; }
+}

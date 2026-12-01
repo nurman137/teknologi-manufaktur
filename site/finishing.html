@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finishing &amp; Pengukuran · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar finishing benda kerja, membaca jangka sorong dan mikrometer, toleransi, kekasaran permukaan, dan pemeriksaan hasil Job 1 dan Job 2.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-gergaji.html">Gergaji</a>
+        <a href="kerja-bangku.html">Kerja Bangku</a>
+        <a href="mesin-bubut.html">Bubut</a>
+        <a href="mesin-frais.html">Frais</a>
+        <a href="mesin-drill.html">Drill</a>
+        <a href="mesin-gerinda.html">Gerinda</a>
+        <a href="finishing.html" aria-current="page">Finishing</a>
+        <a href="mesin-cnc.html">CNC</a>
+        <a href="printer-3d.html">3D Print</a>
+        <a href="laser-cutting.html">Laser</a>
+        <a href="injection-molding.html">Injeksi</a>
+        <a href="mesin-edm.html">EDM</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 4 · Finishing Job 1 &amp; Job 2</p>
+      <h1>Finishing &amp; Pengukuran <span class="en">Finishing &amp; Inspection</span></h1>
+      <p class="lead">Setelah pemesinan, benda kerja <strong>dirapikan</strong> (bram dihilangkan, tepi di-chamfer, permukaan dihaluskan) lalu <strong>diukur dan diperiksa</strong> terhadap gambar kerja. Pelajari alat ukurnya di model 3D, lalu berlatih membaca jangka sorong dan mikrometer di bawah.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D alat ukur dan alat finishing">
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== LATIHAN ===================== -->
+    <section class="wrap content" id="latihan">
+      <h2>Latihan Membaca Alat Ukur</h2>
+      <p class="muted">Soal diacak setiap kali. Ketik hasil pembacaan (pakai koma atau titik), lalu klik <strong>Periksa</strong>. Klik <strong>Lihat pembahasan</strong> untuk melihat garis yang segaris dan cara menghitungnya.</p>
+      <div class="practice-grid">
+        <div id="latihan-jangka"></div>
+        <div id="latihan-mikro"></div>
+      </div>
+    </section>
+
+    <!-- ===================== FINISHING ===================== -->
+    <section class="wrap content" id="finishing">
+      <h2>Pekerjaan Finishing</h2>
+      <div class="cards">
+        <article class="card"><h3>Deburring</h3><p>Menghilangkan bram (burr) di tepi hasil potong, frais, dan bor dengan kikir, deburring tool, atau countersink. Bram yang tertinggal tajam dan mengganggu pengukuran serta perakitan.</p></article>
+        <article class="card"><h3>Chamfer</h3><p>Memotong miring tepi benda kerja (mis. 0,5 × 45°) agar aman dipegang, mudah dirakit, dan tidak mudah gompal. Dikerjakan di mesin bubut/frais atau dengan kikir.</p></article>
+        <article class="card"><h3>Pengikiran Akhir</h3><p>Merapikan ukuran dan kerataan dengan kikir halus (smooth cut) dan draw filing, tanpa melewati garis atau ukuran.</p></article>
+        <article class="card"><h3>Pengamplasan &amp; Polishing</h3><p>Menghaluskan permukaan bertahap dari grit kasar ke halus. Hindari bidang yang ukurannya harus presisi, karena pengamplasan mengurangi ukuran.</p></article>
+        <article class="card"><h3>Pembersihan &amp; Proteksi</h3><p>Membersihkan geram dan coolant, lalu memberi minyak anti karat atau lapisan pelindung bila benda kerja disimpan.</p></article>
+        <article class="card"><h3>Penandaan</h3><p>Memberi identitas (nama, nomor job) dengan punch huruf atau penanda, di bagian yang tidak fungsional.</p></article>
+      </div>
+    </section>
+
+    <!-- ===================== TOLERANSI ===================== -->
+    <section class="wrap content two-col" id="toleransi">
+      <div>
+        <h2>Toleransi &amp; Suaian</h2>
+        <dl class="defs">
+          <dt>Toleransi ukuran</dt><dd>Selisih ukuran maksimum dan minimum yang diizinkan, mis. Ø30 ± 0,05 berarti 29,95–30,05 mm.</dd>
+          <dt>Toleransi ISO</dt><dd>Ditulis dengan huruf dan angka, mis. Ø30 h7 (poros) atau Ø30 H7 (lubang). Huruf = posisi toleransi, angka = tingkat ketelitian (IT).</dd>
+          <dt>Suaian longgar (clearance)</dt><dd>Poros selalu lebih kecil dari lubang, mis. H7/g6 untuk bagian yang meluncur atau berputar.</dd>
+          <dt>Suaian pas (transition)</dt><dd>Bisa sedikit longgar atau sedikit sesak, mis. H7/k6 untuk dudukan yang harus tepat posisi.</dd>
+          <dt>Suaian sesak (interference)</dt><dd>Poros lebih besar dari lubang, mis. H7/p6, dipasang dengan press atau pemanasan.</dd>
+          <dt>Toleransi geometrik</dt><dd>Batas bentuk dan posisi, mis. kerataan, kesejajaran, ketegaklurusan, kebulatan, run-out.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Kekasaran Permukaan</h2>
+        <div class="table-scroll">
+          <table class="compare">
+            <thead><tr><th scope="col">Kelas</th><th scope="col">Ra (µm)</th><th scope="col">Proses yang umum</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">N10</th><td>12,5</td><td>Gergaji, bubut/frais kasar</td></tr>
+              <tr><th scope="row">N9</th><td>6,3</td><td>Bubut/frais roughing, kikir kasar</td></tr>
+              <tr><th scope="row">N8</th><td>3,2</td><td>Bubut/frais umum, bor</td></tr>
+              <tr><th scope="row">N7</th><td>1,6</td><td>Bubut/frais finishing, reaming</td></tr>
+              <tr><th scope="row">N6</th><td>0,8</td><td>Gerinda, bubut sangat halus</td></tr>
+              <tr><th scope="row">N5</th><td>0,4</td><td>Gerinda halus</td></tr>
+              <tr><th scope="row">N4–N1</th><td>0,2–0,025</td><td>Honing, lapping, polishing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">Kekasaran dipengaruhi feed, nose radius pahat, kecepatan potong, ketajaman alat, dan getaran.</p>
+      </div>
+    </section>
+
+    <!-- ===================== PEMERIKSAAN ===================== -->
+    <section class="wrap content" id="pemeriksaan">
+      <h2>Pemeriksaan Hasil Job (Inspection)</h2>
+      <div class="cards two">
+        <article class="card">
+          <h3>Daftar Periksa</h3>
+          <ul class="check">
+            <li>Semua ukuran sesuai gambar dan berada dalam toleransi.</li>
+            <li>Bentuk dan posisi (kesikuan, kesejajaran, run-out) sesuai.</li>
+            <li>Kekasaran permukaan sesuai tanda pada gambar.</li>
+            <li>Tidak ada bram atau sisi tajam, dan chamfer sesuai.</li>
+            <li>Tidak ada cacat (goresan, bekas getar/chatter, retak).</li>
+            <li>Benda kerja bersih dan diberi identitas.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Tips Pengukuran yang Benar</h3>
+          <ul class="check">
+            <li>Bersihkan alat ukur dan benda kerja, lalu periksa titik nol alat.</li>
+            <li>Ukur benda kerja dalam keadaan dingin (acuan 20 °C).</li>
+            <li>Pakai tekanan ukur ringan dan konsisten (ratchet pada mikrometer).</li>
+            <li>Baca skala tegak lurus untuk menghindari kesalahan paralaks.</li>
+            <li>Ukur di beberapa posisi, lalu catat nilai terkecil dan terbesar.</li>
+            <li>Pilih alat dengan ketelitian ±1/10 dari toleransi yang diperiksa.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai safety glasses saat mengikir, mengamplas, dan membuang bram.</li>
+            <li>Mematikan mesin sebelum mengukur benda kerja yang masih terpasang.</li>
+            <li>Menghilangkan sisi tajam sebelum benda kerja dipegang orang lain.</li>
+            <li>Menyimpan alat ukur di kotaknya, bersih dan diberi sedikit minyak.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Mengukur benda kerja yang sedang berputar.</li>
+            <li>Menggunakan jangka sorong sebagai penggores atau kunci.</li>
+            <li>Menjatuhkan atau menumpuk alat ukur dengan perkakas lain.</li>
+            <li>Membersihkan serbuk kikir dengan tangan atau ditiup.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas.</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Burr</dt><dd>Bram, yaitu sisi tajam sisa pemotongan.</dd>
+        <dt>Chamfer</dt><dd>Tepi yang dipotong miring.</dd>
+        <dt>Inspection sheet</dt><dd>Lembar pencatatan hasil pemeriksaan.</dd>
+        <dt>Nonius</dt><dd>Skala bantu pada jangka sorong untuk pecahan milimeter.</dd>
+        <dt>Paralaks</dt><dd>Kesalahan baca karena posisi mata tidak tegak lurus skala.</dd>
+        <dt>Ra</dt><dd>Rata-rata aritmetik kekasaran permukaan (µm).</dd>
+        <dt>Run-out</dt><dd>Penyimpangan putar benda kerja terhadap sumbunya.</dd>
+        <dt>Suaian</dt><dd>Hubungan ukuran antara lubang dan poros yang dipasangkan.</dd>
+        <dt>Thimble</dt><dd>Selubung berskala yang diputar pada mikrometer.</dd>
+        <dt>TIR</dt><dd>Total indicator reading, selisih penunjukan dial terbesar dan terkecil.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Model ini bukan replika produk merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/finishing.js';
+    import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    import { initVernierPractice, initMicrometerPractice } from './assets/js/latihan-ukur.js';
+    initVernierPractice(document.getElementById('latihan-jangka'));
+    initMicrometerPractice(document.getElementById('latihan-mikro'));
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>
