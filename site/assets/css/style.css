@@ -250,3 +250,27 @@ a.machine-card:hover { transform: translateY(-2px); border-color: var(--accent);
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* ---------- pilihan varian mesin ---------- */
+.variant-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.variant-switch button { appearance: none; font: inherit; text-align: left; display: grid; gap: 2px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.variant-switch button span { font-size: .82rem; color: var(--muted); font-style: italic; }
+.variant-switch button:hover { border-color: var(--accent); }
+.variant-switch button[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.variant-switch button[aria-selected="true"] strong { color: var(--accent); }
+.variant-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- tabel perbandingan ---------- */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.compare { width: 100%; border-collapse: collapse; font-size: .94rem; min-width: 560px; }
+.compare th, .compare td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.compare thead th { background: var(--surface-2); font-size: .85rem; }
+.compare tbody th { font-weight: 600; white-space: nowrap; }
+.compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
+.compare td { color: var(--muted); }
+@media (max-width: 600px) {
+  .site-header { position: static; }
+  .variant-switch { grid-template-columns: 1fr 1fr; }
+  .variant-switch button { padding: 8px 10px; }
+  .variant-switch button span { font-size: .75rem; }
+}

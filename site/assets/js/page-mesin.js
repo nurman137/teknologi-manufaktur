@@ -307,6 +307,7 @@ export async function initMachinePage(data) {
   }
 
   await loadVariant(V);
+  window.machineViewer = viewer; // untuk debugging di console browser
   return viewer;
 }
 

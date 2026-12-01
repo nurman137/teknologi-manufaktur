@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesin Frais · Teknologi Manufaktur</title>
+  <meta name="description" content="Belajar komponen, cara kerja, dan K3 mesin frais vertikal dan horizontal dengan model 3D interaktif.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.min.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">TM</span> Teknologi Manufaktur</a>
+      <nav aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="mesin-bubut.html">Mesin Bubut</a>
+        <a href="mesin-frais.html" aria-current="page">Mesin Frais</a>
+        <span class="soon" title="Segera hadir">Band Saw</span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro wrap">
+      <p class="eyebrow">Pertemuan 3 · Job 2 · Pemesinan Konvensional</p>
+      <h1>Mesin Frais <span class="en">Milling Machine</span></h1>
+      <p class="lead">Mesin frais membentuk benda kerja dengan <strong>cutter bergigi banyak yang berputar</strong>, sementara <strong>benda kerja bergerak</strong> bersama table. Mesin ini dipakai untuk membuat bidang rata, alur, bahu, kantong, dan roda gigi. Pilih tipe mesin di bawah, lalu jelajahi modelnya.</p>
+    </section>
+
+    <!-- ===================== VIEWER ===================== -->
+    <section class="wrap viewer-section" aria-label="Model 3D mesin frais">
+      <div class="variant-switch" id="variant-switch" role="tablist" aria-label="Tipe mesin frais"></div>
+      <div class="viewer-layout">
+        <div class="viewer-wrap" id="viewer-wrap">
+          <div class="stage" id="stage">
+            <div class="loader" id="loader">
+              <p>Memuat model 3D…</p>
+              <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            </div>
+            <div class="tooltip" id="tooltip" hidden></div>
+            <div class="stage-tools">
+              <button type="button" class="icon-btn" id="btn-home" title="Reset kamera" aria-label="Reset kamera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-rotate" title="Putar otomatis" aria-label="Putar otomatis" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-full" title="Layar penuh" aria-label="Layar penuh">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+            <p class="hint">Seret untuk memutar · scroll/pinch untuk zoom · klik kanan/dua jari untuk menggeser</p>
+          </div>
+
+          <div class="anim-bar">
+            <div class="op-buttons" role="group" aria-label="Animasi cara kerja"></div>
+            <div class="caption-row">
+              <p class="caption" id="caption" aria-live="polite">Pilih animasi untuk melihat cara kerja mesin.</p>
+              <div class="progress"><div id="op-progress"></div></div>
+            </div>
+            <div class="playback">
+              <button type="button" class="btn small" id="btn-pause" aria-pressed="false">Jeda</button>
+              <button type="button" class="btn small" id="btn-reset">Reset</button>
+              <label class="speed">Kecepatan
+                <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1">
+                <output id="speed-val">1×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" role="tab" data-mode="explore" aria-selected="true">Komponen</button>
+            <button type="button" role="tab" data-mode="quiz3d" aria-selected="false">Kuis 3D</button>
+          </div>
+          <div id="panel-explore">
+            <div class="info-card" id="info-card" aria-live="polite"></div>
+            <div class="component-list" id="component-list"></div>
+          </div>
+          <div id="panel-quiz3d" hidden>
+            <div class="info-card" id="quiz3d"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== VERTIKAL VS HORIZONTAL ===================== -->
+    <section class="wrap content" id="tipe">
+      <h2>Frais Vertikal vs Horizontal</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Aspek</th><th scope="col">Frais Vertikal</th><th scope="col">Frais Horizontal</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Sumbu spindle</th><td>Tegak lurus permukaan table</td><td>Sejajar permukaan table</td></tr>
+            <tr><th scope="row">Pemasangan cutter</th><td>Pada spindle melalui collet atau tool holder</td><td>Pada arbor panjang yang ditopang arbor support</td></tr>
+            <tr><th scope="row">Cutter khas</th><td>End mill, face mill, drill</td><td>Plain (slab) cutter, side and face cutter, slitting saw, form cutter</td></tr>
+            <tr><th scope="row">Pekerjaan khas</th><td>Alur, kantong (pocket), bahu, kontur, drilling, boring</td><td>Meratakan bidang lebar, alur lurus, memotong (slitting), roda gigi</td></tr>
+            <tr><th scope="row">Kelebihan</th><td>Proses terlihat jelas, serbaguna, mudah disetel</td><td>Kaku, pemakanan besar, dapat memakai beberapa cutter sekaligus (gang milling)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== PRINSIP KERJA ===================== -->
+    <section class="wrap content" id="prinsip">
+      <h2>Prinsip Kerja</h2>
+      <p>Pada mesin frais, <strong>cutter berputar</strong> (cutting motion) dan <strong>benda kerja bergerak</strong> (feed motion) melalui table, saddle, dan knee pada sumbu X, Y, dan Z.</p>
+      <div class="cards three">
+        <article class="card">
+          <h3>Cutting Speed <span class="sym">V<sub>c</sub></span></h3>
+          <p>Kecepatan keliling gigi cutter, dalam <strong>m/min</strong>. Ditentukan oleh bahan benda kerja dan bahan cutter (HSS atau carbide).</p>
+        </article>
+        <article class="card">
+          <h3>Feed per Tooth <span class="sym">f<sub>z</sub></span></h3>
+          <p>Tebal pemakanan oleh setiap gigi cutter, dalam <strong>mm/gigi</strong>. Dari nilai ini dihitung kecepatan gerak table (feed rate) dalam <strong>mm/min</strong>.</p>
+        </article>
+        <article class="card">
+          <h3>Depth &amp; Width of Cut <span class="sym">a<sub>p</sub>, a<sub>e</sub></span></h3>
+          <p>Kedalaman pemakanan (a<sub>p</sub>) dan lebar bidang yang terpotong (a<sub>e</sub>), dalam <strong>mm</strong>. Kedalaman diatur dengan menaikkan knee atau menurunkan quill.</p>
+        </article>
+      </div>
+
+      <div class="formula-row">
+        <div class="formula">
+          <p class="eyebrow">Spindle speed</p>
+          <p class="eq">n = <span class="frac"><span>1000 × V<sub>c</sub></span><span>π × D</span></span> <span class="unit">rpm</span></p>
+        </div>
+        <div class="formula">
+          <p class="eyebrow">Feed rate table</p>
+          <p class="eq">v<sub>f</sub> = f<sub>z</sub> × z × n <span class="unit">mm/min</span></p>
+        </div>
+        <div class="formula">
+          <p class="eyebrow">Waktu pemesinan</p>
+          <p class="eq">t = <span class="frac"><span>L + D</span><span>v<sub>f</sub></span></span> <span class="unit">menit</span></p>
+        </div>
+      </div>
+      <p class="muted small">D = diameter cutter (mm), z = jumlah gigi cutter, L = panjang benda kerja (mm). Penambahan D adalah pendekatan untuk jarak masuk (approach) dan keluar (overrun) cutter.</p>
+
+      <div class="calc" id="kalkulator">
+        <h3>Kalkulator Spindle Speed, Feed Rate &amp; Waktu</h3>
+        <div class="calc-grid">
+          <label><span>Bahan benda kerja</span><select id="calc-material"></select></label>
+          <label><span>Bahan cutter</span>
+            <select id="calc-tool"><option value="hss">HSS</option><option value="carbide">Carbide</option></select>
+          </label>
+          <label><span>Cutting speed V<sub>c</sub> (m/min)</span><input type="number" id="calc-vc" min="1" step="1" inputmode="decimal"><small id="calc-range" class="muted"></small></label>
+          <label><span>Diameter cutter D (mm)</span><input type="number" id="calc-d" value="16" min="1" step="1" inputmode="decimal"></label>
+          <label><span>Jumlah gigi z</span><input type="number" id="calc-z" value="4" min="1" step="1" inputmode="numeric"></label>
+          <label><span>Feed per tooth f<sub>z</sub> (mm)</span><input type="number" id="calc-f" value="0.05" min="0.005" step="0.005" inputmode="decimal"></label>
+          <label><span>Panjang L (mm)</span><input type="number" id="calc-l" value="100" min="1" step="1" inputmode="decimal"></label>
+        </div>
+        <div class="calc-out" id="calc-out"></div>
+        <p class="muted small">Nilai cutting speed dan feed adalah acuan umum. Gunakan tabel pada jobsheet atau rekomendasi pabrik cutter. Pada mesin konvensional, pilih rpm dan feed yang tersedia yang terdekat dan <strong>lebih rendah</strong> dari hasil hitungan.</p>
+      </div>
+    </section>
+
+    <!-- ===================== UP VS DOWN ===================== -->
+    <section class="wrap content" id="arah">
+      <h2>Up Milling vs Down Milling</h2>
+      <div class="cards two">
+        <article class="card">
+          <h3>Up Milling <span class="en">Conventional Milling</span></h3>
+          <p>Putaran cutter di daerah potong <strong>berlawanan</strong> dengan arah gerak benda kerja. Tebal geram dimulai dari nol lalu membesar. Gaya potong cenderung mengangkat benda kerja. Cara ini aman untuk mesin konvensional yang memiliki backlash pada ulir table, dan dipakai pada animasi slab milling di atas.</p>
+        </article>
+        <article class="card">
+          <h3>Down Milling <span class="en">Climb Milling</span></h3>
+          <p>Putaran cutter di daerah potong <strong>searah</strong> dengan gerak benda kerja. Geram dimulai tebal lalu menipis, permukaan lebih halus, dan umur cutter lebih panjang. Namun cutter dapat "menarik" table, sehingga hanya aman pada mesin dengan backlash eliminator atau mesin CNC.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== JENIS OPERASI ===================== -->
+    <section class="wrap content" id="operasi">
+      <h2>Jenis Operasi Pengefraisan</h2>
+      <div class="cards">
+        <article class="card"><h3>Face Milling</h3><p>Meratakan permukaan dengan face mill. Gigi potong utama berada di muka cutter. Umum di frais vertikal.</p></article>
+        <article class="card"><h3>Slab / Plain Milling</h3><p>Meratakan permukaan lebar dengan plain cutter yang sumbunya sejajar permukaan. Umum di frais horizontal.</p></article>
+        <article class="card"><h3>Slot Milling</h3><p>Membuat alur dengan end mill (vertikal) atau side and face cutter (horizontal).</p></article>
+        <article class="card"><h3>Step / Shoulder Milling</h3><p>Membuat bahu atau tangga dengan sisi dan ujung end mill.</p></article>
+        <article class="card"><h3>Pocket Milling</h3><p>Membuat kantong tertutup di dalam benda kerja dengan end mill.</p></article>
+        <article class="card"><h3>Side Milling</h3><p>Menyayat sisi tegak benda kerja dengan side cutter.</p></article>
+        <article class="card"><h3>Straddle &amp; Gang Milling</h3><p>Memakai dua atau lebih cutter sekaligus pada satu arbor untuk mengerjakan beberapa bidang dalam satu langkah.</p></article>
+        <article class="card"><h3>Slitting</h3><p>Memotong atau membelah benda kerja dengan slitting saw yang tipis.</p></article>
+        <article class="card"><h3>Angular Milling</h3><p>Membuat bidang miring atau alur V dengan angle cutter, atau dengan memiringkan head atau ragum.</p></article>
+        <article class="card"><h3>Gear Cutting</h3><p>Membuat roda gigi dengan form cutter (involute cutter) dan dividing head untuk membagi jumlah gigi.</p></article>
+        <article class="card"><h3>Drilling &amp; Boring</h3><p>Membuat dan memperbesar lubang dengan gerak quill pada frais vertikal.</p></article>
+      </div>
+    </section>
+
+    <!-- ===================== CUTTER & AKSESORI ===================== -->
+    <section class="wrap content two-col" id="cutter">
+      <div>
+        <h2>Jenis Cutter</h2>
+        <dl class="defs">
+          <dt>End Mill</dt><dd>Gigi di sisi dan ujung, untuk alur, bahu, kantong, dan kontur. Tersedia dalam 2, 3, atau 4 flute. Ujung rata atau ball nose.</dd>
+          <dt>Face Mill</dt><dd>Cutter berdiameter besar dengan insert carbide, untuk meratakan permukaan dengan cepat.</dd>
+          <dt>Plain (Slab) Milling Cutter</dt><dd>Silinder bergigi lurus atau heliks, dipasang pada arbor horizontal.</dd>
+          <dt>Side and Face Cutter</dt><dd>Gigi di keliling dan kedua sisi, untuk alur dan straddle milling.</dd>
+          <dt>Slitting Saw</dt><dd>Cutter tipis seperti gergaji, untuk memotong dan membuat alur sempit.</dd>
+          <dt>Form Cutter</dt><dd>Profil gigi sesuai bentuk yang diinginkan, misalnya roda gigi, radius cekung, atau cembung.</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Alat Bantu &amp; Aksesori</h2>
+        <dl class="defs">
+          <dt>Machine Vise</dt><dd>Ragum untuk mencekam benda kerja. Dapat berupa swivel vise yang bisa diputar.</dd>
+          <dt>Parallel Bar</dt><dd>Batang penyangga presisi agar benda kerja rata dan terangkat di atas rahang ragum.</dd>
+          <dt>T-Slot Bolt &amp; Clamp</dt><dd>Untuk mengikat benda kerja besar langsung di table.</dd>
+          <dt>Dividing Head</dt><dd>Kepala pembagi untuk membagi keliling benda kerja secara presisi, misalnya untuk segi enam atau roda gigi.</dd>
+          <dt>Rotary Table</dt><dd>Meja putar untuk membuat alur melingkar dan lubang berjarak sudut.</dd>
+          <dt>Edge Finder</dt><dd>Alat untuk menemukan tepi benda kerja sebagai titik nol (referensi).</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ===================== K3 ===================== -->
+    <section class="wrap content" id="k3">
+      <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
+      <div class="cards two">
+        <article class="card safe">
+          <h3>Wajib dilakukan</h3>
+          <ul class="check">
+            <li>Memakai APD: <strong>safety glasses</strong>, <strong>safety shoes</strong>, dan wearpack yang pas di badan.</li>
+            <li>Mengikat rambut panjang dan melepas perhiasan serta jam tangan.</li>
+            <li>Mengencangkan ragum dan benda kerja, serta memastikan cutter terpasang kuat di tool holder atau arbor.</li>
+            <li>Melepas kunci, tuas ragum, dan alat lain dari table sebelum mesin dijalankan.</li>
+            <li>Mengunci sumbu yang tidak digerakkan (knee lock, saddle lock, quill lock).</li>
+            <li>Mematikan spindle sebelum mengukur, membersihkan, atau mengganti cutter.</li>
+            <li>Membersihkan geram dengan kuas atau chip hook.</li>
+          </ul>
+        </article>
+        <article class="card danger">
+          <h3>Dilarang</h3>
+          <ul class="cross">
+            <li>Menyentuh cutter yang berputar atau menghentikannya dengan tangan.</li>
+            <li>Memakai sarung tangan di dekat cutter yang berputar.</li>
+            <li>Membersihkan geram dengan tangan kosong atau ditiup.</li>
+            <li>Mengukur benda kerja saat spindle masih berputar.</li>
+            <li>Meninggalkan mesin dalam keadaan menyala.</li>
+            <li>Membiarkan power feed berjalan tanpa diawasi atau tanpa stopper.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== LANGKAH KERJA ===================== -->
+    <section class="wrap content" id="langkah">
+      <h2>Langkah Kerja Umum (Job 2)</h2>
+      <ol class="steps">
+        <li><strong>Persiapan.</strong> Pelajari gambar kerja dan jobsheet, siapkan APD, alat ukur, dan cutter yang sesuai.</li>
+        <li><strong>Cek mesin.</strong> Periksa pelumasan, tuas pada posisi netral, dan kebersihan table.</li>
+        <li><strong>Pasang ragum.</strong> Bersihkan table, pasang ragum, dan setel kesejajarannya (dial indicator) bila diperlukan.</li>
+        <li><strong>Cekam benda kerja.</strong> Pakai parallel bar, kencangkan ragum, lalu ketuk benda kerja dengan palu lunak agar duduk rata.</li>
+        <li><strong>Pasang cutter.</strong> Pasang di collet atau arbor, kencangkan, dan pastikan arah putar sesuai.</li>
+        <li><strong>Atur parameter.</strong> Hitung dan pilih spindle speed serta feed rate.</li>
+        <li><strong>Setel titik nol.</strong> Sentuhkan cutter ke permukaan atau tepi benda kerja (touch off), lalu nolkan dial.</li>
+        <li><strong>Pemesinan.</strong> Atur depth of cut, kunci sumbu yang tidak bergerak, lakukan roughing lalu finishing.</li>
+        <li><strong>Ukur.</strong> Matikan spindle, ukur dimensi, dan bandingkan dengan gambar.</li>
+        <li><strong>Bersihkan.</strong> Matikan mesin, bersihkan geram, kembalikan alat, dan isi laporan praktikum.</li>
+      </ol>
+    </section>
+
+    <!-- ===================== KUIS ===================== -->
+    <section class="wrap content" id="kuis">
+      <h2>Kuis Pemahaman</h2>
+      <p class="muted">Pilih satu jawaban untuk setiap soal. Penjelasan muncul setelah menjawab. Untuk latihan mengenali komponen, gunakan tab <strong>Kuis 3D</strong> pada model di atas (untuk tipe mesin yang sedang dipilih).</p>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- ===================== GLOSARIUM ===================== -->
+    <section class="wrap content" id="glosarium">
+      <h2>Glosarium</h2>
+      <dl class="glossary">
+        <dt>Arbor</dt><dd>Poros pemegang cutter pada frais horizontal.</dd>
+        <dt>Backlash</dt><dd>Celah atau kelonggaran antara ulir dan mur penggerak table.</dd>
+        <dt>Flute</dt><dd>Alur gigi potong pada end mill.</dd>
+        <dt>Feed per tooth</dt><dd>Tebal pemakanan setiap gigi cutter (mm/gigi).</dd>
+        <dt>Knee</dt><dd>Bagian yang membawa table dan bergerak naik-turun.</dd>
+        <dt>Quill</dt><dd>Selongsong spindle yang dapat naik-turun pada frais vertikal.</dd>
+        <dt>T-slot</dt><dd>Alur berbentuk T pada table untuk baut pengikat.</dd>
+        <dt>Touch off</dt><dd>Menyentuhkan cutter ke benda kerja untuk menentukan titik nol.</dd>
+        <dt>Pocket</dt><dd>Kantong, yaitu cekungan tertutup pada benda kerja.</dd>
+        <dt>Climb milling</dt><dd>Nama lain down milling.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Teknologi Manufaktur · D3 Teknik Mesin</p>
+      <p class="muted small">Model 3D dibuat dengan Blender dan disederhanakan untuk keperluan pembelajaran. Proporsinya mendekati mesin asli, tetapi bukan replika mesin merek tertentu.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as data from './assets/js/data/mesin-frais.js';
+    import { initMachinePage, initCalculator, initQuiz } from './assets/js/page-mesin.js';
+    initCalculator(data.cuttingSpeeds);
+    initQuiz(data.quiz);
+    initMachinePage(data);
+  </script>
+</body>
+</html>

@@ -9,7 +9,7 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 | Mesin | Status |
 |---|---|
 | Mesin Bubut (engine lathe) | ✅ Prototipe |
-| Mesin Frais vertikal & horizontal | Direncanakan |
+| Mesin Frais vertikal & horizontal | ✅ Prototipe |
 | Mesin Gergaji (band saw) | Direncanakan |
 
 ## Struktur folder
@@ -18,17 +18,22 @@ animasi cara kerja, menghitung parameter pemesinan, dan mengerjakan kuis.
 site/                     <- folder yang diunggah ke hosting
   index.html              beranda
   mesin-bubut.html        halaman mesin bubut
+  mesin-frais.html        halaman mesin frais (pilihan vertikal / horizontal)
   assets/
     css/style.css
     js/viewer.js          viewer 3D (Three.js): orbit, klik komponen, animasi
     js/page-mesin.js      UI halaman: panel komponen, animasi, kuis, kalkulator
     js/data/mesin-bubut.js   SEMUA TEKS materi mesin bubut (mudah diedit)
-    models/mesin_bubut.glb   model 3D hasil ekspor Blender
+    js/data/mesin-frais.js   SEMUA TEKS materi mesin frais (kedua tipe)
+    models/*.glb          model 3D hasil ekspor Blender
     img/                  gambar thumbnail
   vendor/three/           pustaka Three.js r170 (disertakan, tidak perlu internet/CDN)
 blender/
-  mesin_bubut.py          skrip pembuat model + animasi
-  mesin_bubut.blend       file Blender hasil skrip (bisa dibuka/diedit)
+  mesin_bubut.py          skrip pembuat model mesin bubut + animasi
+  frais_vertikal.py       skrip mesin frais vertikal
+  frais_horizontal.py     skrip mesin frais horizontal
+  common.py, frais_common.py   fungsi bersama (geometri, material, animasi)
+  *.blend                 file Blender hasil skrip (bisa dibuka/diedit)
 ```
 
 ## Mengedit materi
@@ -42,15 +47,25 @@ sama dengan nama objek di Blender.
 1. Buka `blender/mesin_bubut.blend` di Blender (versi 4.2 atau lebih baru).
 2. Setiap komponen adalah objek terpisah, misalnya `Headstock`, `Chuck`, atau `Cross_Slide`.
    Jangan mengganti nama objek tanpa mengubah kunci di file data.
-3. Animasi disimpan sebagai **NLA track** (`Spindle_Rotation`, `Facing`, `Turning`,
-   `Tailstock_Quill`).
+3. Animasi disimpan sebagai **NLA track**. Nama track = nama klip yang dipakai web:
+   - Mesin bubut: `Spindle_Rotation`, `Facing`, `Turning`, `Tailstock_Quill`
+   - Frais vertikal: `Spindle_Rotation`, `Axis_XYZ`, `Quill_Feed`, `Slot_Milling`
+   - Frais horizontal: `Spindle_Rotation`, `Axis_XYZ`, `Slab_Milling`
 4. Ekspor: *File → Export → glTF 2.0*, format **GLB**, centang *Animation*, mode
-   *NLA Tracks*. Simpan sebagai `site/assets/models/mesin_bubut.glb`.
+   *NLA Tracks*. Simpan dengan nama yang sama di `site/assets/models/`.
 
 Model juga dapat dibuat ulang sepenuhnya dari skrip:
 
 ```bash
 blender -b -P blender/mesin_bubut.py
+```
+
+```bash
+blender -b -P blender/frais_vertikal.py
+```
+
+```bash
+blender -b -P blender/frais_horizontal.py
 ```
 
 ## Menjalankan di komputer sendiri

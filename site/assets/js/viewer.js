@@ -205,9 +205,14 @@ export class MachineViewer {
   _fitHome() {
     const box = new THREE.Box3().setFromObject(this.root);
     const c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    // Jarak kamera agar seluruh mesin terlihat (memperhitungkan tinggi & lebar layar).
+    const fit = Math.max(size.y, size.x / Math.max(this.camera.aspect, 0.6), size.z * 0.8);
+    const dist = (1.2 * fit) / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
+    const dir = new THREE.Vector3(0.9, 0.85, 2.3).normalize();
     this.home = {
-      target: new THREE.Vector3(c.x, c.y + 0.05, c.z),
-      pos: new THREE.Vector3(c.x + 0.9, c.y + 0.85, c.z + 2.3),
+      target: new THREE.Vector3(c.x, c.y + 0.03, c.z),
+      pos: new THREE.Vector3(c.x, c.y + 0.03, c.z).add(dir.multiplyScalar(dist)),
     };
   }
 
