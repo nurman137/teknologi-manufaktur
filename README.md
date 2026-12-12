@@ -25,6 +25,33 @@ Setiap halaman berisi: model 3D (klik komponen untuk penjelasan), animasi cara k
 materi, K3, langkah kerja, kuis 3D, kuis pilihan ganda (urutan pilihan diacak),
 dan glosarium. Beberapa halaman memiliki kalkulator.
 
+## Bengkel Quest: lapisan gamifikasi (XP, badge, boss)
+
+Gaya belajar meniru proyek mikrokredensial las (MataLas): setiap aksi memberi XP,
+XP menaikkan pangkat, dan misi tuntas membuka badge. Tanpa login; progres
+disimpan di `localStorage` browser masing-masing mahasiswa (kunci `bengkelquest-v1`).
+
+| Halaman | Isi |
+|---|---|
+| `index.html` (Peta Misi) | kartu pemain, jalur pangkat, 16 misi per babak sesuai RPS, misi "NEXT" |
+| `safety.html` (Misi 00) | game K3 geser kartu aman/bahaya, badge Safety First (≥ 90%) |
+| `cnc-lab.html` | simulator CNC milling (dari repo CNC-simulator) mode pemula: 6 level G-code + mode bebas, Mode Pro membuka panel FANUC |
+| `boss.html?b=uts` / `?b=uas` | boss battle: HP boss, 3 nyawa, timer, critical hit, soal dari kuis semua mesin terkait |
+| `arena.html` | time attack 60 detik, XP berulang, rekor pribadi |
+| `klasemen.html` | untuk dosen: tempel `Nama, KODE`, verifikasi kode skor, unduh CSV |
+
+Sumber XP di halaman mesin: klik komponen (+5), animasi (+15), Simulasi Lengkap (+50),
+Kuis 3D ≥ 8 (+60), kalkulator (+20), jawaban kuis benar (+10), kuis ≥ 80 (+100 dan badge misi),
+membaca bagian materi (+5). Kotak "Misi kamu di sini" menampilkan daftar tugas per halaman.
+
+Pangkat: Anak Baru Bengkel (0) → Operator Junior (500) → Operator (1500) → Machinist (3000)
+→ CNC Programmer (4500) → Master Manufaktur (6500).
+
+Kode skor (`TM-…`) berisi XP, jumlah badge, dan tanggal, ditandatangani dengan hash
+nama. Ini mencegah salah ketik dan pengubahan iseng, bukan pengamanan tingkat ujian.
+Daftar misi, badge, dan pangkat ada di `site/assets/js/xp.js`; level CNC Lab di
+`site/assets/js/cnc-quest.js`; kartu K3 di `site/assets/js/safety.js`.
+
 Hosting: lihat **[PANDUAN-HOSTING.md](PANDUAN-HOSTING.md)**.
 
 ## Struktur folder

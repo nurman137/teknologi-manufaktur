@@ -1,3 +1,12 @@
+import { gain, badge, getState, best } from './xp.js';
+
+// XP latihan: berulang (+4), badge Sniper Ukur di 10 jawaban benar
+function ukurXp() {
+  const n = (getState().best.ukurBenar || 0) + 1;
+  best('ukurBenar', n);
+  gain(4, `🎯 Pembacaan tepat (${n})`);
+  if (n >= 10) badge('sniper');
+}
 // Latihan interaktif membaca jangka sorong (vernier caliper) dan mikrometer luar.
 // Gambar skala dibuat dengan SVG; nilai soal diacak; jawaban diperiksa sesuai ketelitian alat.
 
@@ -50,7 +59,7 @@ export function initVernierPractice(root) {
       <select><option value="0.05">0,05 mm (20 garis nonius)</option><option value="0.02" selected>0,02 mm (50 garis nonius)</option></select>
     </label>`;
   const sel = ui.opts.querySelector('select');
-  let v = 0, res = 0.02, tries = 0, correct = 0, revealed = false;
+  let v = 0, res = 0.02, tries = 0, correct = 0, revealed = false, scoredV = null;
 
   function newProblem() {
     res = parseFloat(sel.value);
@@ -116,6 +125,7 @@ export function initVernierPractice(root) {
       if (Number.isNaN(a)) { ui.feedback.textContent = 'Masukkan angka, misalnya 23,46.'; return; }
       tries++;
       const ok = Math.abs(a - v) < res / 2;
+      if (ok && !revealed && scoredV !== v) { scoredV = v; ukurXp(); }
       if (ok && !revealed) correct++;
       ui.feedback.innerHTML = ok ? `<strong>Benar!</strong> ${explain()}` : `<strong>Belum tepat.</strong> Coba lagi, atau klik "Lihat pembahasan".`;
       ui.feedback.className = 'practice-feedback ' + (ok ? 'ok' : 'no');
@@ -134,7 +144,7 @@ export function initVernierPractice(root) {
 export function initMicrometerPractice(root) {
   const ui = shell(root, 'Latihan Membaca Mikrometer', 'Skala sleeve dan thimble mikrometer');
   ui.opts.innerHTML = '<span class="muted small">Mikrometer luar 0–25 mm, ketelitian 0,01 mm (1 putaran thimble = 0,5 mm, 50 garis)</span>';
-  let v = 0, tries = 0, correct = 0, revealed = false;
+  let v = 0, tries = 0, correct = 0, revealed = false, scoredV = null;
 
   function newProblem() {
     v = Math.round((1 + Math.random() * 23.5) * 100) / 100;
@@ -193,6 +203,7 @@ export function initMicrometerPractice(root) {
       if (Number.isNaN(a)) { ui.feedback.textContent = 'Masukkan angka, misalnya 12,37.'; return; }
       tries++;
       const ok = Math.abs(a - v) < 0.005;
+      if (ok && !revealed && scoredV !== v) { scoredV = v; ukurXp(); }
       if (ok && !revealed) correct++;
       ui.feedback.innerHTML = ok ? `<strong>Benar!</strong> ${explain()}` : '<strong>Belum tepat.</strong> Periksa garis setengah milimeter di bawah garis acuan, lalu coba lagi.';
       ui.feedback.className = 'practice-feedback ' + (ok ? 'ok' : 'no');

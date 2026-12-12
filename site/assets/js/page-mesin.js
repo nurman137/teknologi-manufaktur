@@ -1,23 +1,61 @@
 // Logika halaman mesin: varian model, daftar komponen, info, kontrol animasi,
 // kuis 3D, kuis pilihan ganda, dan kalkulator.
 import { MachineViewer } from './viewer.js';
+import { award, badge, has, count, onChange, setProgress, pageId, MISSIONS } from './xp.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
+const PAGE = pageId();
+
+// ---------- kotak "Misi kamu" di bawah judul halaman ----------
+function initMissionHud(variants) {
+  const intro = $('.page-intro');
+  if (!intro) return;
+  const m = MISSIONS.find((x) => x.page === PAGE);
+  const names = new Set();
+  variants.forEach((v) => Object.values(v.components).forEach((c) => names.add(c.name)));
+  const target = Math.min(12, names.size);
+  const hasSeq = variants.some((v) => v.sequence);
+  const hasCalc = !!$('#calc-material');
+  const box = document.createElement('section');
+  box.className = 'wrap mission-hud';
+  box.setAttribute('aria-label', 'Misi di halaman ini');
+  intro.after(box);
+  const tasks = () => [
+    { ico: '🔍', t: `Klik ${target} komponen di model 3D`, n: Math.min(target, count(`c-${PAGE}-`)), of: target, href: '#stage' },
+    hasSeq && { ico: '🎬', t: 'Tonton ▶ Simulasi Lengkap sampai tamat', n: count(`seq-${PAGE}:`) ? 1 : 0, of: 1, href: '#stage' },
+    { ico: '🧩', t: 'Lulus Kuis 3D (≥ 8 benar)', n: has(`q3d-${PAGE}`) ? 1 : 0, of: 1, href: '#stage' },
+    hasCalc && { ico: '🧮', t: 'Coba kalkulatornya', n: has(`calc-${PAGE}`) ? 1 : 0, of: 1, href: '#kalkulator' },
+    { ico: '📝', t: 'Kuis akhir skor ≥ 80', n: has(`pass-${PAGE}`) ? 1 : 0, of: 1, href: '#kuis' },
+  ].filter(Boolean);
+  onChange(() => {
+    const T = tasks();
+    const done = T.filter((x) => x.n >= x.of).length;
+    setProgress(PAGE, done, T.length);
+    const pct = Math.round((done / T.length) * 100);
+    box.innerHTML = `
+      <div class="mh-head">
+        <span class="mh-ico">${m ? m.ico : '🎯'}</span>
+        <div><p class="eyebrow">${m ? `Misi ${m.no} · ${m.meet}` : 'Misi'}</p><h2>Misi kamu di sini</h2></div>
+        <div class="mh-pct"><b>${pct}%</b><small>${done}/${T.length} beres</small></div>
+      </div>
+      ${m ? `<p class="mh-tldr"><b>TL;DR</b> ${esc(m.tldr)}</p>` : ''}
+      <div class="mh-bar"><i style="width:${pct}%"></i></div>
+      <ol class="mh-tasks">${T.map((x) => `<li class="${x.n >= x.of ? 'done' : ''}"><a href="${x.href}"><span class="mh-check">${x.n >= x.of ? '✓' : x.ico}</span><span>${x.t}</span>${x.of > 1 ? `<small>${x.n}/${x.of}</small>` : ''}</a></li>`).join('')}</ol>
+      ${done === T.length ? '<p class="mh-done">Misi tuntas! Lanjut ke misi berikutnya di <a href="index.html#peta">Peta Misi</a> 🚀</p>' : ''}`;
+  });
+}
 
 /**
  * data: { variants: [{ id, label, machine, groups, components, operations, sequence }] }
  * atau satu varian langsung { machine, groups, components, operations, sequence }.
  */
 export async function initMachinePage(data) {
-  // Menu satu baris di layar kecil: geser agar halaman aktif terlihat
-  const nav = document.querySelector('.site-header nav');
-  const cur = nav && nav.querySelector('[aria-current="page"]');
-  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2;
   const variants = data.variants || [data];
+  initMissionHud(variants);
   let V = variants[0];
   let comps = V.components;
   const stage = $('#stage');
@@ -104,6 +142,7 @@ export async function initMachinePage(data) {
       return;
     }
     const c = comps[key];
+    award(`c-${PAGE}-${c.name}`, 5, `Komponen baru: ${esc(c.name)}`);
     card.innerHTML = `
       <p class="eyebrow">${esc(c.alias)}</p>
       <h3>${esc(c.name)}</h3>
@@ -197,6 +236,7 @@ export async function initMachinePage(data) {
     if (!op.noSpindle && !viewer.spindleRunning) viewer.startSpindle();
     if (op.focus) viewer.focus(op.focus, { dir: op.view, dist: op.dist });
     const result = await viewer.playOperation(name);
+    if (result !== 'stopped') award(`op-${PAGE}-${V.id || 'x'}-${name}`, 15, `Animasi ${esc(op.label)} ditonton`);
     return result !== 'stopped';
   }
 
@@ -220,6 +260,7 @@ export async function initMachinePage(data) {
     currentSteps = null;
     setActive('sequence');
     setCaption(seq.end);
+    award(`seq-${PAGE}:${V.id || 'x'}`, 50, '🎬 Simulasi Lengkap tamat');
   }
 
   function wait(ms) {
@@ -318,10 +359,12 @@ export async function initMachinePage(data) {
       viewer.mark(null, { focus: false });
       viewer.resetCamera();
       const n = quiz3d.order.length;
+      const pass3d = quiz3d.score >= Math.ceil(n * 0.8);
+      if (pass3d) award(`q3d-${PAGE}`, 60, '🧩 Kuis 3D lulus');
       box.innerHTML = `
         <p class="eyebrow">Hasil · ${esc(V.machine.title)}</p>
         <h3>Skor: ${quiz3d.score} / ${n}</h3>
-        <p>${quiz3d.score >= Math.ceil(n * 0.8) ? 'Bagus! Anda sudah mengenal komponen mesin ini dengan baik.' : 'Pelajari kembali daftar komponen pada tab "Komponen", lalu coba lagi.'}</p>
+        <p>${pass3d ? 'Mantap, mata mekanik kamu udah tajam! 🔥' : `Butuh ${Math.ceil(n * 0.8)} benar buat lulus. Intip lagi tab "Komponen", terus gas coba lagi.`}</p>
         <button type="button" class="btn primary" id="quiz3d-again">Ulangi</button>`;
       $('#quiz3d-again').addEventListener('click', startQuiz3d);
       return;
@@ -340,6 +383,7 @@ export async function initMachinePage(data) {
       box.dataset.answered = '1';
       const ok = b.dataset.key === key;
       if (ok) quiz3d.score++;
+      if (navigator.vibrate && !ok) navigator.vibrate(60);
       $$('.option', box).forEach((o) => {
         o.disabled = true;
         if (o.dataset.key === key) o.classList.add('correct');
@@ -397,6 +441,8 @@ export function initCalculator(cuttingSpeeds) {
   tool.addEventListener('change', suggest);
   [vc, d, f, l, z].filter(Boolean).forEach((i) => i.addEventListener('input', compute));
   suggest();
+  const used = () => award(`calc-${PAGE}`, 20, '🧮 Kalkulator dicoba');
+  [mat, tool, vc, d, f, l, z].filter(Boolean).forEach((i) => i.addEventListener('change', used, { once: true }));
 }
 
 // ---------- kuis pilihan ganda ----------
@@ -405,7 +451,7 @@ export function initQuiz(rawQuestions) {
   const questions = rawQuestions.map((q) => {
     const order = shuffle(q.options.map((_, i) => i));
     return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
-  });
+  }).map((q, idx) => ({ ...q, idx }));
   const root = $('#quiz');
   let answered = 0, score = 0;
   root.innerHTML = questions.map((q, i) => `
@@ -425,6 +471,7 @@ export function initQuiz(rawQuestions) {
     const q = questions[+fs.dataset.i];
     const ok = +b.dataset.j === q.answer;
     answered++; if (ok) score++;
+    if (ok) award(`mcq-${PAGE}-${q.idx}`, 10, 'Jawaban benar');
     $$('.option', fs).forEach((o) => {
       o.disabled = true;
       if (+o.dataset.j === q.answer) o.classList.add('correct');
@@ -432,8 +479,14 @@ export function initQuiz(rawQuestions) {
     });
     $('.feedback', fs).innerHTML = `<strong>${ok ? 'Benar.' : 'Kurang tepat.'}</strong> ${esc(q.explain)}`;
     const sc = $('#quiz-score');
+    const nilai = Math.round((score / questions.length) * 100);
+    if (answered === questions.length && nilai >= 80) {
+      award(`pass-${PAGE}`, 100, '📝 Kuis lulus');
+      const m = MISSIONS.find((x) => x.page === PAGE);
+      if (m) badge(m.badge);
+    }
     sc.innerHTML = answered === questions.length
-      ? `<strong>Skor akhir: ${score} / ${questions.length} (${Math.round((score / questions.length) * 100)})</strong> <button type="button" class="btn" id="quiz-reset">Ulangi kuis</button>`
+      ? `<strong>Skor akhir: ${score} / ${questions.length} (${nilai})</strong> ${nilai >= 80 ? '<span class="verdict good">LULUS · badge misi kebuka 🏅</span>' : '<span class="verdict warn">Belum 80. Baca lagi bagian yang salah, terus retry!</span>'} <button type="button" class="btn" id="quiz-reset">Ulangi kuis</button>`
       : `Terjawab ${answered} dari ${questions.length} · Benar ${score}`;
     const r = $('#quiz-reset');
     if (r) r.addEventListener('click', () => initQuiz(rawQuestions));

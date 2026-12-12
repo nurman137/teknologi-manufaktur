@@ -11,12 +11,12 @@ Unggah **isi folder `site/`** (bukan folder `site` itu sendiri). Setelah diungga
 
 ```
 index.html
-mesin-gergaji.html, kerja-bangku.html, mesin-bubut.html, ... (13 halaman)
-assets/   (css, js, models, img)
-vendor/   (pustaka Three.js)
+safety.html, mesin-gergaji.html, ..., cnc-lab.html, boss.html, arena.html, klasemen.html (18 halaman)
+assets/   (css, js, models, img, fonts)
+vendor/   (pustaka Three.js r170 dan r128 untuk CNC Lab)
 ```
 
-- Ukuran total ±6,4 MB (78 file). Model 3D 85–650 KB per mesin.
+- Ukuran total ±7,2 MB (±100 file). Model 3D 85–650 KB per mesin.
 - Semua alamat bersifat relatif, jadi situs juga berjalan di subfolder
   (mis. `https://domain-anda/teknologi-manufaktur/`).
 - Paket siap unggah: `dist/teknologi-manufaktur-site.zip`. Ekstrak lalu unggah isinya,

@@ -1,0 +1,66 @@
+/* Bengkel Quest: UI XP (pil, toast, laci badge). Dipakai juga oleh CNC Lab,
+   jadi token warnanya didefinisikan sendiri di .xpui. */
+.xpui {
+  --bg: #0c0f14; --bg-2: #11151c; --surface: #161b24; --surface-2: #1d2430; --line: #2a3342;
+  --text: #e9edf3; --muted: #9aa5b5; --accent: #ff7a1a; --accent-soft: #ff7a1a22; --accent-text: #1a0d00;
+  --arc: #49c6f2; --good: #3ddc97; --bad: #ff4d6d; --warn: #ffd166; --shadow: 0 20px 50px -24px #000c;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text);
+}
+.xpui .muted { color: var(--muted); }
+.xpui .small { font-size: .85rem; }
+.xpui .btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.xpui .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.xpui .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.xpui h3 { font-family: var(--font-display); }
+.xp-pill {
+  display: inline-flex; align-items: center; gap: 8px; position: relative; overflow: hidden;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px;
+  padding: 6px 12px 8px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.xp-pill:hover { border-color: var(--accent); }
+.xp-pill .xp-num { font-family: var(--font-display); color: var(--warn); display: inline-block; min-width: 2.5ch; text-align: right; }
+.xp-pill .r-ico { font-size: 1.05rem; }
+.xp-pill .xp-bar { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 3px; background: var(--line); }
+.xp-pill .xp-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--arc), var(--accent)); transition: width .6s; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--bad); cursor: pointer; font: inherit; text-decoration: underline; }
+
+.toast-stack { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: 94vw; z-index: 300; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 10px; background: #1d2430f2; border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; font-size: .92rem; box-shadow: var(--shadow); backdrop-filter: blur(6px); }
+.toast .x { color: var(--warn); font-family: var(--font-display); font-weight: 700; }
+.toast.badge { border-color: var(--accent); border-radius: 16px; background: linear-gradient(90deg, #2a1a0df2, #1d2430f2); }
+.toast.rank { border-color: var(--arc); background: linear-gradient(90deg, #0d2230f2, #1d2430f2); }
+.toast .b-big { font-size: 1.6rem; }
+.confetti { position: fixed; inset: auto 0 0 0; height: 0; z-index: 299; pointer-events: none; }
+.confetti i { position: absolute; bottom: 0; width: 8px; height: 12px; border-radius: 2px; }
+
+.drawer { position: fixed; inset: 0; z-index: 200; background: #000a; display: none; padding: 16px; }
+.drawer.open { display: grid; place-items: center; }
+.drawer-panel { width: min(620px, 100%); max-height: 88vh; overflow: auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.drawer-head h3 { margin: 0; font-size: 1.2rem; }
+.drawer-head .d-xp { color: var(--warn); }
+.drawer-foot { margin: 14px 0 0; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+.badge-item { text-align: center; padding: 12px 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: .8rem; line-height: 1.35; }
+.badge-item .b-ico { font-size: 1.9rem; display: block; filter: grayscale(1) opacity(.3); }
+.badge-item.got .b-ico { filter: none; }
+.badge-item.got { border-color: var(--accent); background: linear-gradient(160deg, #2a1a0d, var(--surface) 70%); }
+.badge-item b { display: block; font-family: var(--font-display); margin: 6px 0 2px; font-size: .9rem; }
+.score-box { margin: 14px 0 4px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 10px; }
+.rank-line { display: flex; gap: 12px; align-items: center; }
+.rank-ico { font-size: 2.2rem; }
+.rank-line b { display: block; font-family: var(--font-display); font-size: 1.15rem; }
+.rank-line small { color: var(--muted); }
+.rank-track { height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.rank-track i { display: block; height: 100%; background: linear-gradient(90deg, var(--arc), var(--accent)); }
+.rank-steps { list-style: none; display: flex; justify-content: space-between; margin: 0; padding: 0; }
+.rank-steps li { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); filter: grayscale(1) opacity(.5); }
+.rank-steps li.done { border-color: var(--good); filter: none; }
+.rank-steps li.now { border-color: var(--accent); filter: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+.score-label { display: grid; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.score-label input, .field { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; color: var(--text); font: inherit; font-size: 16px; }
+.score-code { display: grid; gap: 4px; }
+.score-code code { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: .04em; color: var(--warn); background: var(--bg); border: 1px dashed var(--warn); border-radius: 10px; padding: 8px 12px; text-align: center; user-select: all; }
+
+.xpui h3 { text-transform: none; letter-spacing: 0; }
