@@ -156,6 +156,9 @@
       </div>
     </section>
 
+    <!-- ===================== LAB ===================== -->
+    <section class="wrap content lab" id="lab" data-lab="4" aria-label="Lab EDM interaktif"></section>
+
     <!-- ===================== K3 ===================== -->
     <section class="wrap content" id="k3">
       <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
@@ -253,6 +256,8 @@
   <script type="module">
     import * as data from './assets/js/data/mesin-edm.js';
     import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    import { initEdmLab } from './assets/js/lab-edm.js';
+    initEdmLab(document.getElementById('lab'));
     initQuiz(data.quiz);
     initMachinePage(data);
   </script>

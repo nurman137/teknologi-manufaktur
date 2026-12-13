@@ -20,6 +20,7 @@ function initMissionHud(variants) {
   const target = Math.min(12, names.size);
   const hasSeq = variants.some((v) => v.sequence);
   const hasCalc = !!$('#calc-material');
+  const lab = $('[data-lab]');
   const box = document.createElement('section');
   box.className = 'wrap mission-hud';
   box.setAttribute('aria-label', 'Misi di halaman ini');
@@ -29,6 +30,7 @@ function initMissionHud(variants) {
     hasSeq && { ico: '🎬', t: 'Tonton ▶ Simulasi Lengkap sampai tamat', n: count(`seq-${PAGE}:`) ? 1 : 0, of: 1, href: '#stage' },
     { ico: '🧩', t: 'Lulus Kuis 3D (≥ 8 benar)', n: has(`q3d-${PAGE}`) ? 1 : 0, of: 1, href: '#stage' },
     hasCalc && { ico: '🧮', t: 'Coba kalkulatornya', n: has(`calc-${PAGE}`) ? 1 : 0, of: 1, href: '#kalkulator' },
+    lab && { ico: '🧪', t: `Tuntaskan Lab (${lab.dataset.lab} tantangan)`, n: Math.min(+lab.dataset.lab, count(`lab-${PAGE}:`)), of: +lab.dataset.lab, href: '#lab' },
     { ico: '📝', t: 'Kuis akhir skor ≥ 80', n: has(`pass-${PAGE}`) ? 1 : 0, of: 1, href: '#kuis' },
   ].filter(Boolean);
   onChange(() => {

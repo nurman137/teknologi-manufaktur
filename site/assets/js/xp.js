@@ -63,6 +63,7 @@ export const BADGES = {
   cnc1: { ico: '🤖', name: 'CNC Rookie', desc: 'Lulus level 3 di CNC Lab.' },
   cnc2: { ico: '🧙', name: 'G-code Wizard', desc: 'Lulus semua level CNC Lab.' },
   seniman: { ico: '🎨', name: 'Seniman CNC', desc: 'Menyelesaikan proyek bebas di CNC Lab.' },
+  sparky: { ico: '🔌', name: 'Spark Engineer', desc: 'Menuntaskan 4 tantangan Lab EDM.' },
   uts: { ico: '🐉', name: 'Penakluk UTS', desc: 'Mengalahkan Boss UTS.' },
   uas: { ico: '👹', name: 'Penakluk UAS', desc: 'Mengalahkan Boss UAS.' },
   flawless: { ico: '💎', name: 'Flawless', desc: 'Menang boss battle tanpa kehilangan nyawa.' },
