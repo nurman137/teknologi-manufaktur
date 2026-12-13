@@ -43,6 +43,7 @@ disimpan di `localStorage` browser masing-masing mahasiswa (kunci `bengkelquest-
 | `injection-molding.html#lab` | Lab Injection Molding "Defect Doctor": kenali cacat dari sampel QC, hitung gaya jepit + pilih tonase mesin, tuning suhu/tekanan/holding/cooling sampai produk OK dan siklus masuk target, hitung waktu siklus & produksi (badge Defect Doctor) |
 | `mesin-gerinda.html#lab` | Lab Gerinda Datar: pilih roda dari kodenya, cek batas putaran roda (K3), gerinda ke ukuran ±0,005 dengan downfeed + spark out + mikrometer, rencana pass dan cross feed (badge Precision Grinder) |
 | `mesin-drill.html#lab` | Lab Drill "Hole Master": susun urutan proses lubang (center drill, pilot, reamer, tap, counterbore, countersink), tap drill + putaran mesin, bor lubang dalam dengan peck drilling + coolant, QC lubang H7 (badge Hole Master) |
+| `mesin-gergaji.html#lab` | Lab Gergaji Pita "Cut Planner": cek TPI (gigi bersinggungan 3–24), blade speed + luas + waktu potong, rencana bakalan dengan kerf, setting down feed sambil membaca warna geram (badge Cut Planner) |
 | `arena.html` | time attack 60 detik, XP berulang, rekor pribadi |
 | `klasemen.html` | untuk dosen: tempel `Nama, KODE`, verifikasi kode skor, unduh CSV |
 
