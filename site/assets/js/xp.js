@@ -67,6 +67,7 @@ export const BADGES = {
   millace: { ico: '🔩', name: 'Milling Ace', desc: 'Menuntaskan 4 tantangan Lab Frais Vertikal.' },
   lathepro: { ico: '🎛️', name: 'Lathe Setter', desc: 'Menuntaskan 4 tantangan Lab Bubut.' },
   moldoc: { ico: '🩺', name: 'Defect Doctor', desc: 'Menuntaskan 4 tantangan Lab Injection Molding.' },
+  grindpro: { ico: '✨', name: 'Precision Grinder', desc: 'Menuntaskan 4 tantangan Lab Gerinda Datar.' },
   uts: { ico: '🐉', name: 'Penakluk UTS', desc: 'Mengalahkan Boss UTS.' },
   uas: { ico: '👹', name: 'Penakluk UAS', desc: 'Mengalahkan Boss UAS.' },
   flawless: { ico: '💎', name: 'Flawless', desc: 'Menang boss battle tanpa kehilangan nyawa.' },

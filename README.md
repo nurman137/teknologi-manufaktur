@@ -41,6 +41,7 @@ disimpan di `localStorage` browser masing-masing mahasiswa (kunci `bengkelquest-
 | `mesin-frais.html#lab` | Lab Frais Vertikal: pilih cutter, setting rpm + tuas mesin + feed, up vs down milling, cari tepi dengan edge finder & DRO (badge Milling Ace) |
 | `mesin-bubut.html#lab` | Lab Bubut: pilih pahat, setting rpm + tabel headstock + waktu pemesinan, makan diameter pakai dial cross slide sampai masuk toleransi, hitung tirus compound/offset tailstock (badge Lathe Setter) |
 | `injection-molding.html#lab` | Lab Injection Molding "Defect Doctor": kenali cacat dari sampel QC, hitung gaya jepit + pilih tonase mesin, tuning suhu/tekanan/holding/cooling sampai produk OK dan siklus masuk target, hitung waktu siklus & produksi (badge Defect Doctor) |
+| `mesin-gerinda.html#lab` | Lab Gerinda Datar: pilih roda dari kodenya, cek batas putaran roda (K3), gerinda ke ukuran ±0,005 dengan downfeed + spark out + mikrometer, rencana pass dan cross feed (badge Precision Grinder) |
 | `arena.html` | time attack 60 detik, XP berulang, rekor pribadi |
 | `klasemen.html` | untuk dosen: tempel `Nama, KODE`, verifikasi kode skor, unduh CSV |
 

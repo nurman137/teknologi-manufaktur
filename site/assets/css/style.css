@@ -632,3 +632,16 @@ a.btn { text-decoration: none; display: inline-block; }
 .lab-fig .lab-read { margin-top: 10px; }
 .lab-read .bad-text, .lab-read .bad-text b { color: var(--bad); }
 .lab-read .good-text { color: var(--good); }
+
+/* ---------- Lab Gerinda ---------- */
+.lab-svg .wheel { fill: #8d7a63; stroke: #c9b89d; stroke-width: 2; }
+.lab-svg .wlabel { fill: #e9edf3; }
+.lab-svg .lbl.wl { fill: #1b222c; font-size: 10px; }
+.lab-svg .lbl.wl.r { fill: #c0392b; font-weight: 800; }
+.lab-svg .keep.burnt { fill: #3c4f8a; }
+.lab-svg .spark { stroke: #ffb347; stroke-width: 1.6; stroke-linecap: round; animation: spk .18s infinite alternate; }
+@keyframes spk { to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .lab-svg .spark { animation: none; } }
+.wheel-opts .btn { font-family: "Courier New", monospace; font-weight: 800; letter-spacing: .06em; }
+.lab-body .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.wheel-svg { max-width: 280px; margin: 0 auto; }
