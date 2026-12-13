@@ -39,6 +39,7 @@ disimpan di `localStorage` browser masing-masing mahasiswa (kunci `bengkelquest-
 | `boss.html?b=uts` / `?b=uas` | boss battle: HP boss, 3 nyawa, timer, critical hit, soal dari kuis semua mesin terkait |
 | `mesin-edm.html#lab` | Lab EDM: pilih proses, ukuran elektroda sinker, offset kawat wire cut, tuning pulsa (badge Spark Engineer) |
 | `mesin-frais.html#lab` | Lab Frais Vertikal: pilih cutter, setting rpm + tuas mesin + feed, up vs down milling, cari tepi dengan edge finder & DRO (badge Milling Ace) |
+| `mesin-bubut.html#lab` | Lab Bubut: pilih pahat, setting rpm + tabel headstock + waktu pemesinan, makan diameter pakai dial cross slide sampai masuk toleransi, hitung tirus compound/offset tailstock (badge Lathe Setter) |
 | `arena.html` | time attack 60 detik, XP berulang, rekor pribadi |
 | `klasemen.html` | untuk dosen: tempel `Nama, KODE`, verifikasi kode skor, unduh CSV |
 

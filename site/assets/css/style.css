@@ -600,3 +600,21 @@ a.btn { text-decoration: none; display: inline-block; }
 @keyframes efwob { from { transform: translate(-5px, -2px); } to { transform: translate(5px, 2px); } }
 @keyframes efwob2 { from { transform: translate(-1.5px, 0); } to { transform: translate(1.5px, 0); } }
 @media (prefers-reduced-motion: reduce) { .lab-svg .ef.wob { animation: none; } }
+
+/* ---------- Lab Bubut ---------- */
+.lab-svg .chuck { fill: #3a4350; stroke: #5b6573; }
+.lab-svg .keep.fresh { fill: #8a96a6; }
+.lab-svg .tol { stroke: var(--arc); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.lab-svg .axis { stroke: #e9edf3; stroke-width: 1; stroke-dasharray: 10 3 2 3; opacity: .6; }
+.lab-svg .tool { fill: #d8b24a; stroke: #fff; stroke-width: 1; }
+.lab-svg .dial-face { fill: #c9d1dc; stroke: #fff; stroke-width: 2; }
+.lab-svg .tick { stroke: #1b222c; stroke-width: 1.2; }
+.lab-svg .tick.l { stroke-width: 2; }
+.dial-svg .lbl { fill: #1b222c; font-size: 10px; }
+.dial-svg g { transition: transform .35s ease; }
+.dial-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.dial-row > div:first-child { width: 130px; flex: none; }
+.dial-row > div:last-child { flex: 1 1 200px; display: grid; gap: 8px; justify-items: start; }
+.dial-read { margin: 0; font-size: .92rem; }
+.pass-log { margin: 6px 0 0; padding-left: 1.3em; font-size: .88rem; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .dial-svg g { transition: none; } }
