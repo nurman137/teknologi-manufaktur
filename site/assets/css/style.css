@@ -618,3 +618,17 @@ a.btn { text-decoration: none; display: inline-block; }
 .dial-read { margin: 0; font-size: .92rem; }
 .pass-log { margin: 6px 0 0; padding-left: 1.3em; font-size: .88rem; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .dial-svg g { transition: none; } }
+
+/* ---------- Lab Injeksi ---------- */
+.lab-svg .pl { fill: #4fa3d9; stroke: #9fd3f2; stroke-width: 1.5; }
+.lab-svg .pl-miss { fill: none; stroke: #9fd3f2; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .7; }
+.lab-svg .rib { fill: #6cb8e6; opacity: .6; }
+.lab-svg .hole { fill: var(--bg-2, #141a22); stroke: #9fd3f2; stroke-width: 1.5; }
+.lab-svg .flash { fill: #d6eefc; opacity: .85; }
+.lab-svg .sink { fill: #1d5a80; opacity: .75; }
+.lab-svg .weld { fill: none; stroke: #0d3550; stroke-width: 2.5; }
+.lab-svg .burn ellipse { fill: #2b1a0e; stroke: #6b3a12; stroke-width: 2; }
+.lab-svg .gate { fill: var(--accent); }
+.lab-fig .lab-read { margin-top: 10px; }
+.lab-read .bad-text, .lab-read .bad-text b { color: var(--bad); }
+.lab-read .good-text { color: var(--good); }

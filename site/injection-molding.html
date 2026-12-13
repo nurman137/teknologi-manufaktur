@@ -152,6 +152,8 @@
       </div>
     </section>
 
+    <section class="wrap content lab" id="lab" data-lab="4" aria-label="Lab injection molding interaktif"></section>
+
     <section class="wrap content" id="k3">
       <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
       <div class="cards two">
@@ -228,6 +230,8 @@
   <script type="module">
     import * as data from './assets/js/data/injection-molding.js';
     import { initMachinePage, initQuiz } from './assets/js/page-mesin.js';
+    import { initInjeksiLab } from './assets/js/lab-injeksi.js';
+    initInjeksiLab(document.getElementById('lab'));
     const $ = (s) => document.querySelector(s);
     function compute() {
       const A = +$('#cf-a').value, n = +$('#cf-n').value, p = +$('#cf-p').value, sf = +$('#cf-sf').value;
