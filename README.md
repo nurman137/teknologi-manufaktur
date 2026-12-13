@@ -38,6 +38,7 @@ disimpan di `localStorage` browser masing-masing mahasiswa (kunci `bengkelquest-
 | `cnc-lab.html` | simulator CNC milling (dari repo CNC-simulator) mode pemula: 6 level G-code + mode bebas, Mode Pro membuka panel FANUC |
 | `boss.html?b=uts` / `?b=uas` | boss battle: HP boss, 3 nyawa, timer, critical hit, soal dari kuis semua mesin terkait |
 | `mesin-edm.html#lab` | Lab EDM: pilih proses, ukuran elektroda sinker, offset kawat wire cut, tuning pulsa (badge Spark Engineer) |
+| `mesin-frais.html#lab` | Lab Frais Vertikal: pilih cutter, setting rpm + tuas mesin + feed, up vs down milling, cari tepi dengan edge finder & DRO (badge Milling Ace) |
 | `arena.html` | time attack 60 detik, XP berulang, rekor pribadi |
 | `klasemen.html` | untuk dosen: tempel `Nama, KODE`, verifikasi kode skor, unduh CSV |
 
@@ -51,7 +52,7 @@ Pangkat: Anak Baru Bengkel (0) → Operator Junior (500) → Operator (1500) →
 Kode skor (`TM-…`) berisi XP, jumlah badge, dan tanggal, ditandatangani dengan hash
 nama. Ini mencegah salah ketik dan pengubahan iseng, bukan pengamanan tingkat ujian.
 Daftar misi, badge, dan pangkat ada di `site/assets/js/xp.js`; level CNC Lab di
-`site/assets/js/cnc-quest.js`; Lab EDM di `site/assets/js/lab-edm.js`; kartu K3 di `site/assets/js/safety.js`.
+`site/assets/js/cnc-quest.js`; Lab per mesin di `site/assets/js/lab-*.js` (kerangka bersama `lab-core.js`); kartu K3 di `site/assets/js/safety.js`.
 
 Hosting: lihat **[PANDUAN-HOSTING.md](PANDUAN-HOSTING.md)**.
 

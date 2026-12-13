@@ -237,6 +237,9 @@
       </div>
     </section>
 
+    <!-- ===================== LAB ===================== -->
+    <section class="wrap content lab" id="lab" data-lab="4" aria-label="Lab frais vertikal interaktif"></section>
+
     <!-- ===================== K3 ===================== -->
     <section class="wrap content" id="k3">
       <h2>K3 (Keselamatan dan Kesehatan Kerja)</h2>
@@ -319,6 +322,8 @@
   <script type="module">
     import * as data from './assets/js/data/mesin-frais.js';
     import { initMachinePage, initCalculator, initQuiz } from './assets/js/page-mesin.js';
+    import { initFraisLab } from './assets/js/lab-frais.js';
+    initFraisLab(document.getElementById('lab'));
     initCalculator(data.cuttingSpeeds);
     initQuiz(data.quiz);
     initMachinePage(data);

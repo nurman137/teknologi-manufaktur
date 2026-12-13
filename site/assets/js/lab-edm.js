@@ -1,89 +1,21 @@
 // Lab EDM: 4 tantangan praktis (pilih proses, ukuran elektroda sinker,
 // offset kawat wire cut, tuning pulsa). XP lewat key `lab-mesin-edm:*`.
-import { award, badge, has, count, onChange } from './xp.js';
+import { $, $$, shuffle, pick, f, num, near, winBox, initLab } from './lab-core.js';
 
-const PAGE = 'mesin-edm';
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const f = (n, d = 2) => (+n).toFixed(d).replace('.', ',');
-const num = (s) => parseFloat(String(s).trim().replace(',', '.'));
-const near = (a, b) => Math.abs(a - b) < 0.0015;
-
-const STAGES = [
-  { id: 'pilih', ico: '🎯', name: 'Pilih Senjata', xp: 40, sub: 'Wire cut, sinker, atau bukan EDM?' },
-  { id: 'elektroda', ico: '🔩', name: 'Ukur Elektroda', xp: 50, sub: 'Kompensasi overcut di EDM sinker' },
-  { id: 'kawat', ico: '🧵', name: 'Offset Kawat', xp: 50, sub: 'Lintasan kawat wire cut' },
-  { id: 'pulsa', ico: '🎛️', name: 'Tuning Pulsa', xp: 60, sub: 'Atur arus & pulse time' },
-];
-const KEY = (id) => `lab-${PAGE}:${id}`;
-
-// ======================================================================
 export function initEdmLab(root) {
-  if (!root) return;
-  root.dataset.lab = STAGES.length;
-  let cur = STAGES.find((s) => !has(KEY(s.id)))?.id || 'pilih';
-
-  root.innerHTML = `
-    <div class="lab-head">
-      <div><p class="eyebrow">Lab interaktif · ${STAGES.length} tantangan</p>
-      <h2>⚡ Lab EDM: Spark Engineer</h2>
-      <p class="muted">Teori udah, sekarang praktik. Tuntaskan 4 tantangan untuk badge <b>🔌 Spark Engineer</b>.</p></div>
-      <div class="lab-score" id="lab-score"></div>
-    </div>
-    <div class="lab-tabs" role="tablist"></div>
-    <div class="lab-body game-card" id="lab-body"></div>`;
-  const tabs = $('.lab-tabs', root);
-  const body = $('#lab-body', root);
-
-  function renderTabs() {
-    tabs.innerHTML = STAGES.map((s, i) => `
-      <button type="button" role="tab" data-s="${s.id}" aria-selected="${s.id === cur}" class="${has(KEY(s.id)) ? 'done' : ''}">
-        <span class="lt-ico">${has(KEY(s.id)) ? '✓' : s.ico}</span>
-        <span><b>${i + 1}. ${s.name}</b><small>${s.sub}</small></span>
-      </button>`).join('');
-    const n = count(`lab-${PAGE}:`);
-    $('#lab-score', root).innerHTML = `<b>${n}/${STAGES.length}</b><small>tantangan beres</small>`;
-  }
-  tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-s]');
-    if (b) { cur = b.dataset.s; open(); }
-  });
-
-  let stop = () => {};
-  function open() {
-    stop(); stop = () => {};
-    body.onclick = null; delete body.dataset.lock;
-    renderTabs();
-    const s = STAGES.find((x) => x.id === cur);
-    const r = { pilih: stagePilih, elektroda: stageElektroda, kawat: stageKawat, pulsa: stagePulsa }[cur](body, () => win(s));
-    if (typeof r === 'function') stop = r;
-  }
-  function win(s) {
-    award(KEY(s.id), s.xp, `${s.name} beres!`);
-    if (count(`lab-${PAGE}:`) >= STAGES.length) {
-      award(`labdone-${PAGE}`, 50, 'Lab EDM tamat!');
-      badge('sparky');
-    }
-    renderTabs();
-  }
-  onChange(renderTabs);
-  open();
-  // tombol "lanjut" di layar menang
-  body.addEventListener('click', (e) => {
-    if (e.target.closest('[data-next]')) {
-      const nx = STAGES.find((x) => !has(KEY(x.id)));
-      if (nx) { cur = nx.id; open(); }
-    }
+  initLab(root, {
+    page: 'mesin-edm',
+    title: '⚡ Lab EDM: Spark Engineer',
+    intro: 'Teori udah, sekarang praktik. Tuntaskan 4 tantangan untuk badge <b>🔌 Spark Engineer</b>.',
+    badge: 'sparky',
+    stages: [
+      { id: 'pilih', ico: '🎯', name: 'Pilih Senjata', xp: 40, sub: 'Wire cut, sinker, atau bukan EDM?', run: stagePilih },
+      { id: 'elektroda', ico: '🔩', name: 'Ukur Elektroda', xp: 50, sub: 'Kompensasi overcut di EDM sinker', run: stageElektroda },
+      { id: 'kawat', ico: '🧵', name: 'Offset Kawat', xp: 50, sub: 'Lintasan kawat wire cut', run: stageKawat },
+      { id: 'pulsa', ico: '🎛️', name: 'Tuning Pulsa', xp: 60, sub: 'Atur arus & pulse time', run: stagePulsa },
+    ],
   });
 }
-
-const winBox = (msg) => `
-  <div class="lab-win">
-    <p class="lw-big">🎉</p><p>${msg}</p>
-    <div class="row"><button class="btn" data-again>Main lagi</button> <button class="btn primary" data-next>Tantangan berikutnya →</button></div>
-  </div>`;
 
 // ======================================================================
 // 1. Pilih Senjata
