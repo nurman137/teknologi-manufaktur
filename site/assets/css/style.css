@@ -645,3 +645,20 @@ a.btn { text-decoration: none; display: inline-block; }
 .wheel-opts .btn { font-family: "Courier New", monospace; font-weight: 800; letter-spacing: .06em; }
 .lab-body .row { display: flex; flex-wrap: wrap; gap: 6px; }
 .wheel-svg { max-width: 280px; margin: 0 auto; }
+
+/* ---------- Lab Drill ---------- */
+.lab-svg .hole-c { fill: #141a22; }
+.lab-svg .bit { fill: #b8c2cf; stroke: #e9edf3; stroke-width: 1; }
+.lab-svg .fl { stroke: #5b6573; stroke-width: 2; }
+.lab-svg .chips { fill: #d8b24a; opacity: .85; }
+.lab-svg .coolant { fill: none; stroke: var(--arc); stroke-width: 4; stroke-dasharray: 2 5; stroke-linecap: round; }
+.seq-list { min-height: 2.2em; margin: 12px 0; padding-left: 1.4em; font-weight: 600; }
+.seq-list li::marker { color: var(--accent); }
+.drill-ctrl { margin-top: 10px; }
+.drill-ctrl [aria-pressed="true"] { border-color: var(--arc); background: color-mix(in srgb, var(--arc) 18%, transparent); }
+.qc-table select { width: 100%; min-width: 0; }
+.qc-table td, .qc-table th { padding: 6px 8px; }
+.qc-table tr.good-row td { background: color-mix(in srgb, var(--good) 12%, transparent); }
+.qc-table tr.bad-row td { background: color-mix(in srgb, var(--bad) 16%, transparent); }
+.lab .compare { min-width: 0; }
+.lab-split > * { min-width: 0; }
